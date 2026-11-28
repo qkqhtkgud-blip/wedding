@@ -84,6 +84,17 @@ img { display: block; }
 .parents { margin: 34px 0 0; display: grid; gap: 8px; justify-content: center; text-align: center; }
 .parents b { font-weight: 700; }
 /* the day they met — the days between — the wedding day */
+/* three dates on a vertical line, then the day count and the story */
+.moments { list-style: none; margin: 0 auto; padding: 0; max-width: 300px; display: grid; gap: 18px; position: relative; }
+.moments::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 1px; background: currentColor; opacity: .25; }
+.moments li { position: relative; display: grid; gap: 1px; padding-left: 26px; }
+.moments li::before { content: ""; position: absolute; left: 0; top: 8px; width: 11px; height: 11px; border-radius: 50%; border: 1px solid currentColor; background: var(--dot-bg, #fff); box-sizing: border-box; }
+.moments li.is-day::before { background: currentColor; }
+.moments span { font-size: 13px; }
+.moments time { font-size: 17px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.story-days { text-align: center; margin: 30px 0 0; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+.story-days b { font-weight: 400; font-size: 30px; line-height: 1; }
+.story-days small { font-size: 13px; }
 .story { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; font-variant-numeric: tabular-nums; }
 .story-pt { display: grid; gap: 2px; min-width: 0; }
 .story-pt time { font-size: 15px; letter-spacing: .03em; white-space: nowrap; }
@@ -261,7 +272,13 @@ body.t-garden { background: var(--g-paper); color: var(--g-ink); }
 .t-garden .story-pt span { color: var(--g-soft); }
 .t-garden .story-gap b { font: 500 26px/1.1 'Cormorant Garamond', Georgia, serif; color: var(--g-lilac); font-variant-numeric: lining-nums; }
 .t-garden .story-gap small { color: var(--g-soft); }
-.t-garden .story-line { color: #56604c; }
+.t-garden .story-line { color: #56604c; font-size: 14px; line-height: 2; }
+.t-garden .moments { color: var(--g-lilac); --dot-bg: var(--g-paper); }
+.t-garden .moments span { color: var(--g-soft); }
+.t-garden .moments time { font: 500 19px/1.35 'Cormorant Garamond', Georgia, serif; color: var(--g-ink); letter-spacing: .08em; font-variant-numeric: lining-nums tabular-nums; }
+.t-garden .moments .is-day span { color: var(--g-lilac); }
+.t-garden .story-days b { font: 400 40px/1 'Nanum Pen Script', 'Gowun Dodum', cursive; color: var(--g-lilac); }
+.t-garden .story-days small { color: var(--g-soft); }
 .t-garden .sec-date { background: var(--g-wash); }
 .t-garden .cal-title { font: 500 20px/1.3 'Cormorant Garamond', Georgia, serif; letter-spacing: .2em; color: var(--g-ink); font-variant-numeric: lining-nums; }
 .t-garden .cal-title small { display: block; font: 400 13px/1.8 var(--font-batang); letter-spacing: .08em; color: var(--g-soft); }
@@ -341,13 +358,16 @@ const INFO = {
   bride: { name: '김희은', first: '희은', en: 'Hee-eun', father: '김대인', mother: '이현춘', rank: '딸' },
   when: { y: 2027, m: 3, d: 7, hh: 11, mm: 0 }, // 한국 시간
   // 처음 만난 날. 결혼식까지의 날수는 아래에서 계산합니다.
-  met: { y: 2022, m: 7, d: 20, label: '처음 만난 날' },
+  met: { y: 2022, m: 7, d: 20, label: '우리의 여름이 시작된 날' },
+  // 우리의 시간: 세 날짜. 결혼식 날은 when 에서 가져옵니다.
+  moments: [{ y: 2022, m: 6, d: 7, label: '설레는 바람이 불어온 날' }, { y: 2022, m: 7, d: 20, label: '우리의 여름이 시작된 날' }, { label: '평생의 봄을 약속하는 날' }],
   // 오프닝과 본문에서 두 날짜를 잇는 문구 ({days} 자리에 날수가 들어갑니다)
   lines: ['2022년 여름에 만나', '다섯 번째 봄, 한 길을 걷습니다'],
-  story: '처음 만난 여름부터 다섯 번째 봄까지,\n{days}일을 지나 부부가 됩니다.',
+  // {days}: 우리의 여름이 시작된 날을 1일로 센 결혼식 날까지의 날수
+  story: '우리의 계절이 시작된 지 {days}일,\n함께한 모든 순간이 즐거웠던 두 사람이\n이제 평생 같은 집으로 퇴근합니다.\n\n서툴렀던 첫 설렘부터 단단해진 지금까지,\n다섯 번째 봄날 가장 완벽한 짝꿍과 부부가 됩니다.',
   // 주소: 예식장 누리집에 적힌 도로명 주소. mapQuery 는 지도 앱에서 찾을 검색어입니다.
   venue: { name: '더아트라움', place: '경산 더아트라움', hall: '컨벤션홀', floor: '3층', addr: '경북 경산시 계양로 38', mapQuery: '경북 경산시 계양로 38' },
-  greeting: '2022년 여름, 처음 만난 그날부터\n서로의 가장 좋은 친구였던 두 사람이\n다섯 번째 봄을 맞아\n부부라는 이름으로 같은 길을 걸으려 합니다.\n\n저희의 첫걸음을 가까이에서 지켜봐 주시고\n축복해 주시면 더없는 기쁨으로 간직하겠습니다.',
+  greeting: '따스한 봄바람이 불어오는 날,\n저희 두 사람이 사랑의 결실을 맺어\n부부라는 이름으로 같은 길을 걸으려 합니다.\n\n저희의 첫걸음을 가까이에서 지켜봐 주시고\n축복해 주시면 더없는 기쁨으로 간직하겠습니다.',
   ways: [
     ['지하철', '대구 2호선 영남대역 5번 출구 앞에서 예식장 무료 셔틀버스 이용 (20분 간격)'],
     ['버스', '399번은 ‘시민회관’, 100 · 990번은 ‘경산중고등학교앞’ 정류장 하차'],
@@ -378,7 +398,8 @@ const WHEN = (() => {
 const MET = (() => {
   const { y, m, d } = INFO.met, w = INFO.when;
   const days = Math.round((Date.UTC(w.y, w.m - 1, w.d) - Date.UTC(y, m - 1, d)) / 86400000);
-  return { dots: `${y}. ${pad2(m)}. ${pad2(d)}`, iso: `${y}-${pad2(m)}-${pad2(d)}`, days, daysText: String(days).replace(/\B(?=(\d{3})+$)/g, ',') };
+  const n = days + 1; // counted the Korean way: the first day is day 1
+  return { dots: `${y}. ${pad2(m)}. ${pad2(d)}`, iso: `${y}-${pad2(m)}-${pad2(d)}`, days, daysText: String(n).replace(/\B(?=(\d{3})+$)/g, ',') };
 })();
 
 /* ---------- the couple's photos: p01–p23 (large for covers and the lightbox, "s" for gallery tiles) ---------- */
@@ -476,7 +497,7 @@ function bodyHTML(t) {
     ${t.afterGreet ? t.afterGreet() : ''}
   </div></section>
   <section class="sec sec-story"><div class="sec-in">${head('story')}
-    <div class="story rv"><div class="story-pt"><time datetime="${MET.iso}">${MET.dots}</time><span>${esc(I.met.label)}</span></div><div class="story-gap"><b>${MET.daysText}</b><small>일</small></div><div class="story-pt"><time datetime="${WHEN.iso}">${WHEN.dots}</time><span>결혼하는 날</span></div></div>
+    <ol class="moments rv">${I.moments.map((p, i) => { const last = i === I.moments.length - 1; const iso = last ? WHEN.iso : `${p.y}-${pad2(p.m)}-${pad2(p.d)}`, dots = last ? WHEN.dots : `${p.y}. ${pad2(p.m)}. ${pad2(p.d)}`; return `<li${last ? ' class="is-day"' : ''}><span>${esc(p.label)}</span><time datetime="${iso}">${dots}</time></li>`; }).join('')}</ol>
     <p class="story-line rv">${esc(I.story.replace('{days}', MET.daysText))}</p>
   </div></section>
   <section class="sec sec-date"><div class="sec-in">${head('date')}
