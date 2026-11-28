@@ -504,11 +504,9 @@ function bodyHTML(t) {
   const q = encodeURIComponent(I.venue.mapQuery);
   const more = PICKS[t.id].gallery.length - (t.galleryFirst || 99);
   return `
-  <section class="sec sec-greet sec-story"><div class="sec-in">${head('story')}
+  <section class="sec sec-greet sec-story"><div class="sec-in">${head('greet')}
     <ol class="moments rv">${I.moments.map((p, i) => { const last = i === I.moments.length - 1; const iso = last ? WHEN.iso : `${p.y}-${pad2(p.m)}-${pad2(p.d)}`, dots = last ? WHEN.dots : `${p.y}. ${pad2(p.m)}. ${pad2(p.d)}`; return `<li${last ? ' class="is-day"' : ''}><span>${esc(p.label)}</span><time datetime="${iso}">${dots}</time></li>`; }).join('')}</ol>
     <p class="story-line rv">${esc(I.story.replace('{days}', MET.daysText))}</p>
-    <div class="parents rv"><div><span>${fill(I.groom.father)} · ${fill(I.groom.mother)}의 ${I.groom.rank}</span> <b>${esc(I.groom.first)}</b></div><div><span>${fill(I.bride.father)} · ${fill(I.bride.mother)}의 ${I.bride.rank}</span> <b>${esc(I.bride.first)}</b></div></div>
-    ${t.afterGreet ? t.afterGreet() : ''}
   </div></section>
   <section class="sec sec-date"><div class="sec-in">${head('date')}
     <div class="cal rv"><p class="cal-title">${WHEN.monthEn} ${I.when.d}<small>${WHEN.ko}</small></p><div class="cal-grid">${calHTML()}</div></div>
