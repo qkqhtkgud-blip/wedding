@@ -67,11 +67,16 @@ img { display: block; }
 .hud-music:not(.is-playing)::after { content: ""; position: absolute; width: 20px; height: 1.6px; background: currentColor; transform: rotate(-42deg); border-radius: 1px; }
 
 .skip-btn { position: absolute; z-index: 40; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); min-height: 44px; padding: 0 22px; font-size: 12.5px; letter-spacing: .08em; border-radius: 22px; background: rgba(0,0,0,.28); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.scroll-cue { position: absolute; z-index: 20; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .32em; text-indent: .32em; pointer-events: none; opacity: 0; transition: opacity .8s; }
-.scroll-cue.is-on { opacity: .8; }
-.scroll-cue::after { content: ""; width: 1px; height: 26px; background: currentColor; transform-origin: top; animation: cue 2s ease-in-out infinite; }
-@media (max-height: 720px) { .scroll-cue { font-size: 0; gap: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 4px); } .scroll-cue::after { height: 16px; } }
-@keyframes cue { 0% { transform: scaleY(0); opacity: 0; } 40% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1) translateY(10px); opacity: 0; } }
+/* after the opening: a clear "scroll down" hint — a pill with words and two bouncing chevrons; tapping it scrolls */
+.scroll-cue { position: absolute; z-index: 20; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translate(-50%, 14px); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; opacity: 0; pointer-events: none; transition: opacity .7s, transform .7s; }
+.scroll-cue.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.scroll-cue.is-on.is-gone { opacity: 0; transform: translate(-50%, 14px); pointer-events: none; }
+.cue-pill { display: block; padding: 11px 20px; border-radius: 24px; font-size: 13.5px; letter-spacing: .02em; white-space: nowrap; background: var(--cue-bg, rgba(255, 255, 255, .9)); color: var(--cue-fg, #3d4638); box-shadow: 0 4px 18px rgba(0, 0, 0, .16); animation: cue-glow 2.4s ease-in-out infinite; }
+.cue-arrows { display: grid; justify-items: center; height: 26px; color: var(--cue-arrow, #fff); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+.cue-arrows i { width: 12px; height: 12px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-top: -4px; animation: cue-drop 1.6s ease-in-out infinite; }
+.cue-arrows i + i { animation-delay: .18s; }
+@keyframes cue-drop { 0% { opacity: 0; translate: 0 -6px; } 40% { opacity: 1; } 100% { opacity: 0; translate: 0 8px; } }
+@keyframes cue-glow { 0%, 100% { box-shadow: 0 4px 18px rgba(0, 0, 0, .16); } 50% { box-shadow: 0 4px 18px rgba(0, 0, 0, .16), 0 0 0 6px rgba(255, 255, 255, .35); } }
 
 /* ---------- invitation sections (structure only; each theme paints them) ---------- */
 .sec { position: relative; padding-block: 68px; }
@@ -160,7 +165,7 @@ mark.todo { background: rgba(255, 205, 86, .38); color: inherit; border-radius: 
 
 .rv.is-in { animation: rv .9s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes rv { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .rv.is-in { animation: none; } .scroll-cue::after, .is-playing .eq i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rv.is-in { animation: none; } .cue-pill, .cue-arrows i, .is-playing .eq i { animation: none; } }
 
 /* lightbox + toast */
 .lb { position: fixed; z-index: 90; inset: 0; background: rgba(12, 12, 10, .94); display: grid; place-items: center; touch-action: none; }
@@ -173,6 +178,13 @@ mark.todo { background: rgba(255, 205, 86, .38); color: inherit; border-radius: 
 .lb .lb-c { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); left: 0; right: 0; text-align: center; color: #fff; font-size: 12px; letter-spacing: .2em; opacity: .8; }
 .toast { position: fixed; z-index: 95; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translate(-50%, 12px); padding: 9px 18px; border-radius: 20px; background: rgba(30, 30, 28, .92); color: #fff; font-size: 13px; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+/* short phones: a slimmer hint that sits lower, so it never covers the names block */
+@media (max-height: 720px) {
+  .scroll-cue { bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); gap: 0; }
+  .cue-pill { padding: 8px 16px; font-size: 12.5px; }
+  .cue-arrows { height: 18px; }
+  .cue-arrows i { width: 9px; height: 9px; }
+}
 
 /* ---------- 시안 A · 정원 ---------- */
 body.t-garden { background: var(--g-paper); color: var(--g-ink); }
@@ -181,7 +193,7 @@ body.t-garden { background: var(--g-paper); color: var(--g-ink); }
 /* every depth layer keeps one fixed texture for the whole walk (will-change), so the browser never re-draws a
    layer mid-zoom — that re-draw is what made layers blink for a frame or two */
 .g-l { position: absolute; will-change: transform, opacity; }
-.g-leaf { will-change: transform; }
+.g-leaf, .g-door, .g-half, .g-bfly, .g-shade, .g-mist, .g-glow, .g-petals, .g-line { will-change: transform, opacity; }
 .g-photo { position: absolute; overflow: hidden; border-radius: 135px 135px 0 0; background: linear-gradient(#fffdf8, #f6eee6); }
 .g-photo > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 /* prints that land in the arch (sizes in the arch layer's own px: 270 x 400) */
@@ -256,7 +268,8 @@ body.t-garden { background: var(--g-paper); color: var(--g-ink); }
 .g-spark { opacity: 0; }
 .g-spark i { position: absolute; width: 11px; height: 11px; margin: -5px 0 0 -5px; background: #fffdf2; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: g-twinkle 2.6s ease-in-out infinite; filter: drop-shadow(0 0 3px rgba(255, 244, 200, .9)); }
 @keyframes g-twinkle { 0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
-.t-garden .scroll-cue { color: #5f6855; }
+.t-garden .scroll-cue { --cue-bg: rgba(116, 98, 166, .94); --cue-fg: #fff; --cue-arrow: #7462a6; }
+.t-garden .scroll-cue .cue-arrows { filter: none; }
 
 /* body */
 .t-garden .sec-head .en { font: italic 500 25px/1.1 'Cormorant Garamond', Georgia, serif; color: var(--g-lilac); letter-spacing: .02em; }
@@ -530,7 +543,7 @@ function bodyHTML(t) {
   </div></section>`;
 }
 function tickCount() {
-  if (!cur) return;
+  if (!cur || cur.state === 'playing') return; // no page work while the opening plays
   const root = $('.sec-date', inv); if (!root) return;
   const diff = WHEN.utc - Date.now(), s = Math.floor(Math.abs(diff) / 1000);
   const v = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
@@ -566,8 +579,11 @@ let home, inv, hud, cur = null, io = null;
 function fit() {
   if (!cur) return;
   const hero = $('.hero', inv), stage = $('.stage', inv);
-  const s = Math.max(hero.clientWidth / 400, hero.clientHeight / 860);
-  stage.style.transform = `translate(-50%, -50%) scale(${s.toFixed(4)})`;
+  const h = hero.clientHeight, s = Math.max(hero.clientWidth / 400, h / 860);
+  // on short screens lift the scene so its last line of text stays clear of the scroll hint at the bottom
+  let dy = 0; const tb = cur.t.textBottom;
+  if (tb) { const top0 = h / 2 - 430 * s, want = h - 92 - tb * s, minTop = h - 860 * s; if (top0 > want) dy = Math.max(want, minTop) - top0; }
+  stage.style.transform = `translate(-50%, -50%) translateY(${dy.toFixed(1)}px) scale(${s.toFixed(4)})`;
 }
 function lock(on) { D.body.classList.toggle('is-locked', on); }
 
@@ -577,7 +593,7 @@ async function openDraft(id) {
   D.body.className = 't-' + id;
   home.hidden = true; inv.hidden = false; hud.hidden = false;
   inv.className = 'inv t-' + id;
-  inv.innerHTML = `<section class="hero"><div class="stage"></div><button class="open-btn" aria-label="청첩장 열기" disabled></button><button class="skip-btn" hidden>건너뛰기</button><div class="scroll-cue">${t.cue || 'SCROLL'}</div></section><div class="body">${bodyHTML(t)}</div>`;
+  inv.innerHTML = `<section class="hero"><div class="stage"></div><button class="open-btn" aria-label="청첩장 열기" disabled></button><button class="skip-btn" hidden>건너뛰기</button><button class="scroll-cue" data-cue tabindex="-1"><span class="cue-pill">아래로 넘겨 청첩장을 확인해 주세요</span><span class="cue-arrows" aria-hidden="true"><i></i><i></i></span></button></section><div class="body">${bodyHTML(t)}</div>`;
   const ctl = t.mount($('.stage', inv));
   cur = { id, t, ctl, state: 'closed', gallery: [] };
   lock(true); W.scrollTo(0, 0); fit(); applyPhotos(); tickCount(); setTrack(t.track || id);
@@ -608,14 +624,17 @@ function finishOpening() {
   if (!cur || cur.state === 'open') return;
   cur.state = 'open';
   $('.skip-btn', inv).hidden = true; $('.open-btn', inv).hidden = true;
-  $('.scroll-cue', inv).classList.add('is-on');
+  const cue = $('.scroll-cue', inv); cue.classList.add('is-on'); cue.tabIndex = 0;
+  // the hint stays until the guest actually scrolls; it comes back if they return to the top
+  const onScroll = () => { if (cur && cur.state === 'open') cue.classList.toggle('is-gone', W.scrollY > 40); };
+  W.removeEventListener('scroll', W.__cueScroll || onScroll); W.__cueScroll = onScroll; W.addEventListener('scroll', onScroll, { passive: true });
   lock(false);
   if (cur.ctl.settle) cur.ctl.settle();
 }
 function replay() {
   if (!cur) return;
   W.scrollTo(0, 0); lock(true);
-  $('.scroll-cue', inv).classList.remove('is-on');
+  $('.scroll-cue', inv).classList.remove('is-on', 'is-gone');
   cur.ctl.reset(); cur.state = 'closed';
   $('.open-btn', inv).hidden = false;
   setTimeout(start, 450);
@@ -654,6 +673,7 @@ function boot() {
     else if (t.matches('.skip-btn')) { cur.ctl.tl.finish(); finishOpening(); }
     else if (t.matches('.hud-back')) { location.hash = ''; }
     else if (t.matches('.hud-music')) { if (audio.paused) playMusic(false); else stopMusic(); }
+    else if (t.matches('[data-cue]')) $('.body', inv).scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
     else if (t.matches('[data-replay]')) replay();
     else if (t.matches('[data-share]')) { const d = { title: D.title, text: `${INFO.groom.name} ♥ ${INFO.bride.name} 결혼합니다 · ${WHEN.ko} · ${INFO.venue.place}`, url: location.href }; if (navigator.share) navigator.share(d).catch(() => {}); else copyText(location.href); }
     else if (t.matches('[data-link]')) copyText(location.href);
@@ -682,6 +702,7 @@ THEMES.garden = {
   musicLabel: '피아노와 현악의 발라드',
   thanksWord: 'Thank you',
   galleryFirst: 9,
+  textBottom: 734, // lowest line of the names block, in stage px
   afterGreet() { return `<p class="sign rv">${esc(INFO.groom.first)} · ${esc(INFO.bride.first)} 드림</p>`; },
   heads: { greet: ['Invitation', '초대합니다'], story: ['Our Story', '우리의 시간'], date: ['The Day', '예식 일시'], gallery: ['Gallery', '우리의 순간'], map: ['Location', '오시는 길'], gift: ['With Love', '마음 전하실 곳'] },
   mount(stage, keep) {
@@ -751,9 +772,10 @@ THEMES.garden = {
     part('knot').style.transformOrigin = '30px 34px';
 
     const tl = makeTimeline();
-    const ease = cubicBezier(0.62, 0, 0.2, 1);
+    // a steady walk: gentle start, long even middle, soft arrival (the old curve surged in the middle)
+    const ease = cubicBezier(0.42, 0, 0.3, 1);
     const camFrames = (l) => {
-      const N = 90, out = [];
+      const N = 300, out = []; // dense keyframes: no visible speed steps between them
       for (let i = 0; i <= N; i++) {
         const u = i / N, c = CEND * ease(u);
         if (!l.z) { out.push({ transform: `scale(${((1 + 0.07 * (c / CEND)) / l.R).toFixed(4)})`, offset: u }); continue; }
