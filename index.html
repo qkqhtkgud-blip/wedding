@@ -192,8 +192,10 @@ body.t-garden { background: var(--g-paper); color: var(--g-ink); }
 .t-garden .stage { background: #f6f1e7; }
 /* every depth layer keeps one fixed texture for the whole walk (will-change), so the browser never re-draws a
    layer mid-zoom — that re-draw is what made layers blink for a frame or two */
-.g-l { position: absolute; will-change: transform, opacity; }
-.g-leaf, .g-door, .g-half, .g-bfly, .g-shade, .g-mist, .g-glow, .g-petals, .g-line { will-change: transform, opacity; }
+.g-l { position: absolute; will-change: transform; }
+.g-cv { position: absolute; left: 0; top: 0; width: 400px; height: 860px; pointer-events: none; }
+.g-clock { position: absolute; width: 0; height: 0; }
+.g-door, .g-bfly, .g-shade, .g-mist, .g-glow, .g-petals, .g-line { will-change: transform, opacity; }
 .g-photo { position: absolute; overflow: hidden; border-radius: 135px 135px 0 0; background: linear-gradient(#fffdf8, #f6eee6); }
 .g-photo > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 /* prints that land in the arch (sizes in the arch layer's own px: 270 x 400) */
@@ -703,113 +705,241 @@ THEMES.garden = {
   mount(stage, keep) {
     const P = IMG + 'garden/';
     const VP = { x: 200, y: 370 }, ZA = 13.2, FIN = 3.7, CEND = ZA * (1 - 1 / FIN);
-    // (layers are kept under ~660px a side: bigger ones get split into tiles by phone browsers and can blink)
-    // n: file, r: region in stage units before the camera moves, z: depth (m), R: layout scale (kept >= the
-    // largest scale the layer is seen sharp at, so Safari never shows an up-scaled texture)
-    const LAYERS = [
-      { n: 'backdrop', r: [-20, -20, 440, 900], z: 0, R: 0.7 },
-      { n: 'fartrees', r: [-50, 190, 500, 250], z: 40, R: 1.32 },
-      { n: 'arch_back', r: [100, 420, 200, 160], z: ZA, R: 3.2 },
-      { n: 'photo', r: [163.5, 323, 73, 108], z: ZA, R: FIN },
-      { n: 'arch_front', r: [140, 250, 120, 250], z: ZA, R: 2.6 },
-      { n: 'far2', r: [-30, 225, 460, 385], z: 9.5, R: 1.4 },
-      { n: 'arbor', r: [80, 250, 240, 240], z: 8, R: 2.2 },
-      { n: 'far1', r: [-40, 330, 480, 310], z: 6.5, R: 1.35 },
-      { n: 'mid', r: [-70, 225, 540, 525], z: 4.6, R: 1.15 },
-      { n: 'gate', r: [-70, 180, 540, 725], z: 3, R: 0.9 },
-      { n: 'wisteria', r: [-60, -30, 520, 330], z: 2.8, R: 1.2 },
-      { n: 'fg_L', r: [-70, 420, 270, 490], z: 1.9, R: 1.2 },
-      { n: 'fg_R', r: [200, 420, 270, 490], z: 1.9, R: 1.2 },
+    // The walk is drawn on two canvases every frame (one clock, no per-layer browser zooming, nothing to blink).
+    // n: file, r: region in stage units before the camera moves, z: depth (m). The photo sits between the two
+    // canvases as one element because prints land inside it.
+    const BACK = [
+      { n: 'backdrop', r: [-20, -20, 440, 900], z: 0 },
+      { n: 'fartrees', r: [-50, 190, 500, 250], z: 40 },
+      { n: 'arch_back', r: [100, 420, 200, 160], z: ZA },
     ];
+    const FRONT = [
+      { n: 'arch_front', r: [140, 250, 120, 250], z: ZA },
+      { n: 'far2', r: [-30, 225, 460, 385], z: 9.5 },
+      { n: 'arbor', r: [80, 250, 240, 240], z: 8 },
+      { n: 'far1', r: [-40, 330, 480, 310], z: 6.5 },
+      { n: 'mid', r: [-70, 225, 540, 525], z: 4.6 },
+      { n: 'gate', r: [-70, 180, 540, 725], z: 3 },
+      { n: 'wisteria', r: [-60, -30, 520, 330], z: 2.8 },
+      { n: 'fg_L', r: [-70, 420, 270, 490], z: 1.9 },
+      { n: 'fg_R', r: [200, 420, 270, 490], z: 1.9 },
+    ];
+    const PH = { r: [163.5, 323, 73, 108], z: ZA, R: FIN };
     const px = (v) => v.toFixed(2) + 'px';
-    const box = (l) => {
-      const [x, y, w, h] = l.r, left = VP.x + (x - VP.x) * l.R, top = VP.y + (y - VP.y) * l.R;
-      return `left:${px(left)};top:${px(top)};width:${px(w * l.R)};height:${px(h * l.R)};transform-origin:${px(VP.x - left)} ${px(VP.y - top)};transform:scale(${(1 / l.R).toFixed(5)})`;
-    };
-    let scene = '';
-    for (const l of LAYERS) {
-      if (l.n === 'photo') {
-        scene += `<div class="g-l g-photo" data-n="photo" style="${box(l)}"><img class="g-mont mb" data-ph="g2" alt=""><img class="g-mont m0" data-ph="g0" alt=""><img class="g-mont m1" data-ph="g1" alt=""><div class="g-mini p0"><img data-ph="g0" alt=""></div><div class="g-mini p1"><img data-ph="g1" alt=""></div><div class="g-print"><div class="g-ph"><img data-ph="cover" alt="신랑 신부 대표 사진"></div><p class="g-cap">since ${INFO.met.y}. ${INFO.met.m}. ${INFO.met.d}</p><i class="g-tape"></i></div></div>`;
-      } else if (l.n === 'gate') {
-        const R = l.R, lx = (x) => px((x - l.r[0]) * R), ly = (y) => px((y - l.r[1]) * R);
-        const leaf = (side, x0, hinge) => `<img class="g-leaf ${side}" src="${P}gate_${side}.webp" alt="" style="left:${lx(x0)};top:${ly(222)};width:${px(125 * R)};height:${px(418 * R)};transform-origin:${px((hinge - x0) * R)} 50%">`;
-        scene += `<div class="g-l g-gate" data-n="gate" style="${box(l)};perspective:${px(620 * R)};perspective-origin:${lx(VP.x)} ${ly(VP.y)}"><img src="${P}gate_base.webp" alt="" style="left:0;top:0;width:100%;height:100%">${leaf('L', 78, 81.5)}${leaf('R', 197, 318.5)}</div>`;
-      } else {
-        scene += `<img class="g-l" data-n="${l.n}" src="${P}${l.n}.webp" alt="" style="${box(l)}">`;
-      }
-    }
+    const phBox = (() => {
+      const [x, y, w, h] = PH.r, R = PH.R, left = VP.x + (x - VP.x) * R, top = VP.y + (y - VP.y) * R;
+      return `left:${px(left)};top:${px(top)};width:${px(w * R)};height:${px(h * R)};transform-origin:${px(VP.x - left)} ${px(VP.y - top)};transform:scale(${(1 / R).toFixed(5)})`;
+    })();
+    const photo = `<div class="g-l g-photo" style="${phBox}"><img class="g-mont mb" data-ph="g2" alt=""><img class="g-mont m0" data-ph="g0" alt=""><img class="g-mont m1" data-ph="g1" alt=""><div class="g-mini p0"><img data-ph="g0" alt=""></div><div class="g-mini p1"><img data-ph="g1" alt=""></div><div class="g-print"><div class="g-ph"><img data-ph="cover" alt="신랑 신부 대표 사진"></div><p class="g-cap">since ${INFO.met.y}. ${INFO.met.m}. ${INFO.met.d}</p><i class="g-tape"></i></div></div>`;
     let petals = '';
     for (let i = 0; i < 16; i++) {
       const dur = 9 + ((i * 37) % 9), left = (i * 61) % 100, dx = -60 + ((i * 47) % 150);
       petals += `<i style="left:${left}%;--dx:${dx}px;animation-duration:${dur}s;animation-delay:-${((i * 53) % (dur * 10)) / 10}s"></i>`;
     }
     const I = INFO;
-    const rb = (n, r) => `<img src="${P}rb_${n}.webp" alt="" data-rb="${n}" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px">`;
     const letters = (s) => Array.from(s).map((c) => `<span class="ch">${esc(c)}</span>`).join('');
     const sparkAt = [[44, 214], [352, 196], [28, 432], [374, 404], [96, 148], [310, 132], [200, 118]];
     if (!keep) stage.innerHTML = `
-      <div class="g-scene">${scene}<div class="g-glow"></div><div class="g-petals">${petals}</div><div class="g-mist"></div><div class="g-shade"></div><div class="g-seam"></div></div>
+      <div class="g-scene"><canvas class="g-cv back" aria-hidden="true"></canvas>${photo}<canvas class="g-cv front" aria-hidden="true"></canvas><div class="g-glow"></div><div class="g-petals">${petals}</div><div class="g-mist"></div><div class="g-shade"></div><div class="g-seam"></div></div>
       <div class="g-spark">${sparkAt.map(([x, y], i) => `<i style="left:${x}px;top:${y}px;animation-delay:${(i * 0.37).toFixed(2)}s"></i>`).join('')}</div>
       <p class="g-line l1">${esc(I.lines[0])}</p><p class="g-line l2">${esc(I.lines[1])}</p>
       <div class="g-text"><p class="cap"><i></i>The Wedding of<i></i></p><p class="nm" aria-label="${esc(I.groom.name)} 그리고 ${esc(I.bride.name)}">${letters(I.groom.name)}<span class="ch amp">&amp;</span>${letters(I.bride.name)}</p><p class="dt">${WHEN.dots} ${WHEN.dowKo} ${WHEN.time}</p><p class="pl">${esc(I.venue.place)} ${esc(I.venue.hall)}</p></div>
       <div class="g-env"><div class="g-door L" style="background-image:url(${P}paper.webp)"><i></i></div><div class="g-door R" style="background-image:url(${P}paper.webp)"><i></i></div></div>
       <div class="g-fly">${[0, 1, 2].map((i) => `<span class="g-bfly b${i}"><i class="l"></i><i class="r"></i></span>`).join('')}</div>
-      <div class="g-ribbon">
-        <div class="g-half L">${rb('band_L', [-50, 426, 262, 88])}${rb('tail_L', [118, 456, 104, 166])}${rb('loop_L', [84, 396, 124, 112])}</div>
-        <div class="g-half R">${rb('band_R', [188, 426, 262, 88])}${rb('tail_R', [182, 456, 104, 176])}${rb('loop_R', [192, 396, 124, 112])}</div>
-        ${rb('knot', [170, 432, 60, 72])}
-      </div>
+      <canvas class="g-cv g-rib" aria-hidden="true"></canvas>
       <div class="g-burst">${Array.from({ length: 14 }, () => '<i></i>').join('')}</div>
-      <div class="g-cover"><p class="en">WEDDING INVITATION</p><p class="nm">${esc(I.groom.first)}<i>&amp;</i>${esc(I.bride.first)}</p><p class="dt">${WHEN.dots}</p><span class="g-pulse"></span><p class="g-hint">리본을 눌러 열어주세요</p></div>`;
-    const q = (s) => stage.querySelector(s), qa = (s) => Array.from(stage.querySelectorAll(s)), part = (n) => q(`[data-rb="${n}"]`), layer = (n) => q(`[data-n="${n}"]`);
-    part('loop_L').style.transformOrigin = '116px 70px'; part('loop_R').style.transformOrigin = '8px 70px';
-    part('tail_L').style.transformOrigin = '82px 10px'; part('tail_R').style.transformOrigin = '18px 10px';
-    part('knot').style.transformOrigin = '30px 34px';
+      <div class="g-cover"><p class="en">WEDDING INVITATION</p><p class="nm">${esc(I.groom.first)}<i>&amp;</i>${esc(I.bride.first)}</p><p class="dt">${WHEN.dots}</p><span class="g-pulse"></span><p class="g-hint">리본을 눌러 열어주세요</p></div><i class="g-clock"></i>`;
+    const q = (s) => stage.querySelector(s), qa = (s) => Array.from(stage.querySelectorAll(s));
 
+    /* ---------- one clock for everything drawn by hand ---------- */
     const tl = makeTimeline();
-    // a steady walk: gentle start, long even middle, soft arrival (the old curve surged in the middle)
-    const ease = cubicBezier(0.42, 0, 0.3, 1);
-    const camFrames = (l) => {
-      const N = 300, out = []; // dense keyframes: no visible speed steps between them
-      for (let i = 0; i <= N; i++) {
-        const u = i / N, c = CEND * ease(u);
-        if (!l.z) { out.push({ transform: `scale(${((1 + 0.07 * (c / CEND)) / l.R).toFixed(4)})`, offset: u }); continue; }
-        const d = l.z - c, s = l.z / Math.max(d, 0.75) / l.R;
-        const o = l.z > 12 ? 1 : Math.max(0, Math.min(1, (d - 0.75) / 0.75));
-        out.push({ transform: `scale(${s.toFixed(5)})`, opacity: +o.toFixed(3), visibility: o > 0 ? 'visible' : 'hidden', offset: u });
-      }
-      return out;
-    };
-    const frames = LAYERS.map((l) => [l, camFrames(l)]);
-    const passed = ['far2', 'arbor', 'far1', 'mid', 'gate', 'wisteria', 'fg_L', 'fg_R'];
-    const gone = ['.g-env', '.g-ribbon', '.g-burst', '.g-fly', '.g-mont.m0', '.g-mont.m1'];
     const T = { slide: 900, doors: 1700, doorsDur: 2200, cam: 2400, camDur: 10000, gate: 3300, gateDur: 2000, land: 12000, text: 14300 };
+    const END = T.cam + T.camDur + 100;
+    const ease = cubicBezier(0.42, 0, 0.3, 1), swingE = cubicBezier(0.45, 0, 0.2, 1);
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+    let clock = null, raf = 0, k = 2, lastT = -1, needSize = true; // canvas size is read only when the screen changes
+    const cvBack = q('.g-cv.back'), cvFront = q('.g-cv.front'), cvRib = q('.g-rib'), phEl = q('.g-photo');
+    const cxB = cvBack.getContext('2d'), cxF = cvFront.getContext('2d'), cxR = cvRib.getContext('2d');
+    const img = {};
+    for (const n of BACK.concat(FRONT).map((l) => l.n).concat(['gate_base', 'gate_L', 'gate_R'])) {
+      if (n === 'gate') continue;
+      const im = new Image(); im.decoding = 'async'; im.src = P + n + '.webp'; img[n] = im;
+      im.onload = () => { if (!raf) draw(lastT < 0 ? 0 : lastT, true); };
+    }
+    const sizeCanvases = () => {
+      const w = stage.getBoundingClientRect().width || 400;
+      k = Math.min(2, Math.max(1, (w / 400) * (W.devicePixelRatio || 1)));
+      for (const c of [cvBack, cvFront, cvRib]) { const cw = Math.round(400 * k), ch = Math.round(860 * k); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } }
+    };
+    // draw an image into a (possibly huge) destination rect, cropped to the canvas so zoomed-in layers stay cheap
+    const blit = (cx, im, dx, dy, dw, dh) => {
+      if (!im || !im.complete || !im.naturalWidth) return;
+      const x0 = Math.max(dx, 0), y0 = Math.max(dy, 0), x1 = Math.min(dx + dw, 400), y1 = Math.min(dy + dh, 860);
+      if (x1 <= x0 || y1 <= y0) return;
+      const sx = im.naturalWidth / dw, sy = im.naturalHeight / dh;
+      cx.drawImage(im, (x0 - dx) * sx, (y0 - dy) * sy, (x1 - x0) * sx, (y1 - y0) * sy, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k);
+    };
+    const camC = (t) => CEND * ease(clamp((t - T.cam) / T.camDur));
+    const layerScale = (l, c) => (l.z ? l.z / Math.max(l.z - c, 0.75) : 1 + 0.07 * (c / CEND));
+    const layerAlpha = (l, c) => (l.z > 12 || !l.z ? 1 : clamp((l.z - c - 0.75) / 0.75));
+    const drawLayer = (cx, l, c) => {
+      const s = layerScale(l, c), a = layerAlpha(l, c);
+      if (a <= 0.001) return;
+      cx.globalAlpha = a;
+      const [x, y, w, h] = l.r, X = (v) => VP.x + (v - VP.x) * s, Y = (v) => VP.y + (v - VP.y) * s;
+      if (l.n !== 'gate') { blit(cx, img[l.n], X(x), Y(y), w * s, h * s); cx.globalAlpha = 1; return; }
+      blit(cx, img.gate_base, X(x), Y(y), w * s, h * s);
+      // the two leaves swing into the garden: drawn in thin vertical strips, each foreshortened by its depth
+      const th = (82 * Math.PI / 180) * swingE(clamp((lastT - T.gate) / T.gateDur)), cs = Math.cos(th), sn = Math.sin(th), PERS = 620;
+      for (const [side, x0, hinge] of [['L', 78, 81.5], ['R', 197, 318.5]]) {
+        const im = img['gate_' + side]; if (!im || !im.complete || !im.naturalWidth) continue;
+        const N = th < 0.01 ? 1 : 16, LW = 125, LH = 418, top = 222;
+        for (let i = 0; i < N; i++) {
+          const ua = x0 + (LW * i) / N, ub = x0 + (LW * (i + 1)) / N;
+          const pr = (u) => { const r = u - hinge, xx = hinge + r * cs, f = PERS / (PERS + Math.abs(r) * sn); return [VP.x + (xx - VP.x) * f, f]; };
+          const [pa, fa] = pr(ua), [pb] = pr(ub);
+          const f = fa, ty = VP.y + (top - VP.y) * f, hh = LH * f;
+          const lft = Math.min(pa, pb), wd = Math.abs(pb - pa) + 0.6;
+          const sx0 = ((ua - x0) / LW) * im.naturalWidth, sw = im.naturalWidth / N;
+          cx.globalAlpha = a * (1 - 0.25 * (th / 1.43) * ((Math.abs(ua - hinge)) / LW));
+          const dx = X(lft), dy = Y(ty), dw = wd * s, dh = hh * s;
+          if (dx > 400 || dx + dw < 0) continue;
+          cx.drawImage(im, sx0, 0, sw, im.naturalHeight, dx * k, dy * k, dw * k, dh * k);
+        }
+      }
+      cx.globalAlpha = 1;
+    };
+
+    /* ---------- the satin bow: computed strips with twist, sheen and a soft shadow on the paper ---------- */
+    const K = { x: 200, y: 468 }, RW = 34;
+    const satin = (phi) => { // colour of a satin face turned by phi (0 = facing us)
+      const c = Math.cos(phi), f = Math.abs(c);
+      const sheen = Math.exp(-((phi - 0.45) ** 2) / 0.04) * 0.24 + Math.exp(-((phi + 0.8) ** 2) / 0.08) * 0.1;
+      const l = (0.64 + 0.36 * f) * (c < 0 ? 0.84 : 1);
+      const r = 246 * l + 255 * sheen, g = 240 * l + 252 * sheen, b = 228 * l + 244 * sheen;
+      return `rgb(${Math.min(255, r) | 0},${Math.min(255, g) | 0},${Math.min(255, b) | 0})`;
+    };
+    // pts: [{x,y,p}] along the centre line (p = twist); lift: how far it floats above the paper (shadow)
+    const strip = (cx, pts, w, alpha, lift) => {
+      const n = pts.length; if (n < 2 || alpha <= 0) return;
+      const L = [], R = [];
+      for (let i = 0; i < n; i++) {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+        let tx = b.x - a.x, ty = b.y - a.y; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
+        const hw = (w / 2) * Math.max(0.06, Math.abs(Math.cos(pts[i].p)));
+        L.push([pts[i].x - ty * hw, pts[i].y + tx * hw]); R.push([pts[i].x + ty * hw, pts[i].y - tx * hw]);
+      }
+      cx.globalAlpha = alpha;
+      // soft shadow: the outline drawn far away, with only its blurred shadow landing on the paper
+      cx.save();
+      const OFF = 5000;
+      cx.shadowColor = `rgba(70,58,38,${(0.3 + 0.05 * lift).toFixed(3)})`; cx.shadowBlur = (3 + 2.2 * lift) * k;
+      cx.shadowOffsetX = (OFF + 1 + 0.8 * lift) * k; cx.shadowOffsetY = (2 + 1.4 * lift) * k;
+      cx.beginPath();
+      L.forEach(([x, y], i) => (i ? cx.lineTo((x - OFF) * k, y * k) : cx.moveTo((x - OFF) * k, y * k)));
+      for (let i = n - 1; i >= 0; i--) cx.lineTo((R[i][0] - OFF) * k, R[i][1] * k);
+      cx.closePath(); cx.fillStyle = '#000'; cx.fill();
+      cx.restore();
+      // the satin itself, one quad per step, shaded by its twist
+      cx.lineWidth = 0.9; cx.lineJoin = 'round';
+      for (let i = 0; i < n - 1; i++) {
+        const col = satin((pts[i].p + pts[i + 1].p) / 2);
+        cx.fillStyle = col; cx.strokeStyle = col;
+        cx.beginPath(); cx.moveTo(L[i][0] * k, L[i][1] * k); cx.lineTo(L[i + 1][0] * k, L[i + 1][1] * k); cx.lineTo(R[i + 1][0] * k, R[i + 1][1] * k); cx.lineTo(R[i][0] * k, R[i][1] * k); cx.closePath(); cx.fill(); cx.stroke();
+      }
+      // woven sheen lines along the length and slightly darker selvedges
+      const line = (f, style, lw) => {
+        cx.beginPath();
+        for (let i = 0; i < n; i++) { const x = L[i][0] + (R[i][0] - L[i][0]) * f, y = L[i][1] + (R[i][1] - L[i][1]) * f; i ? cx.lineTo(x * k, y * k) : cx.moveTo(x * k, y * k); }
+        cx.strokeStyle = style; cx.lineWidth = lw * k; cx.stroke();
+      };
+      // light falls across the width of a satin band: brighter middle, softer edges
+      line(0.5, 'rgba(255,255,252,.22)', w * 0.36); line(0.5, 'rgba(255,255,252,.18)', w * 0.14);
+      line(0.12, 'rgba(160,146,120,.10)', w * 0.12); line(0.88, 'rgba(160,146,120,.10)', w * 0.12);
+      line(0.03, 'rgba(150,136,112,.32)', 0.8); line(0.97, 'rgba(150,136,112,.32)', 0.8);
+      cx.globalAlpha = 1;
+    };
+    const bez = (p0, p1, p2, p3, u) => { const v = 1 - u; return { x: v * v * v * p0.x + 3 * v * v * u * p1.x + 3 * v * u * u * p2.x + u * u * u * p3.x, y: v * v * v * p0.y + 3 * v * v * u * p1.y + 3 * v * u * u * p2.y + u * u * u * p3.y }; };
+    // one strand (band + tail) as a material line that can slide along its own path, so when the band is drawn
+    // out sideways the tail is pulled up through the knot and follows it out
+    const strand = (dir, t) => {
+      const pull = clamp((t - 0) / 1050), loopGone = dir > 0 ? smooth((t - 120) / 780) : smooth((t - 400) / 750);
+      const a0 = dir > 0 ? 1.08 : Math.PI - 1.12, a1 = dir > 0 ? 0.86 : Math.PI - 0.98;
+      const ang = a0 + (a1 - a0) * smooth(pull);
+      const Lt = (dir > 0 ? 92 : 86) + 38 * loopGone, Lb = 250;
+      const F = { x: K.x + dir * Lb, y: K.y + 2 }, td = { x: Math.cos(ang), y: Math.sin(ang) };
+      const rel = clamp((t - 1000) / 1750), d = 520 * rel * rel * (0.35 + 0.65 * rel);
+      const A = 10 * smooth((t - 1000) / 500), TW = 1.15 * smooth((t - 1000) / 600), drop = 46 * rel * rel;
+      const at = (s) => (s < Lb ? { x: F.x - dir * s, y: F.y + (K.y - F.y) * (s / Lb) } : { x: K.x + td.x * (s - Lb), y: K.y + td.y * (s - Lb) });
+      const pts = [];
+      for (let m = 0; m <= Lb + Lt; m += 4) {
+        const s = m - d, p = s < 0 ? { x: F.x - dir * s, y: F.y } : at(s);
+        const wv = A * Math.sin(0.042 * m - 0.0062 * t) * (0.5 + 0.5 * clamp(1 - Math.abs(s - Lb) / 60));
+        const tw = TW * Math.sin(0.026 * m + 0.0048 * t + (dir > 0 ? 0 : 1.7)) + (s > Lb ? 0.25 * dir * Math.sin(0.06 * (s - Lb)) : 0);
+        pts.push({ x: p.x, y: p.y + wv + drop * (0.6 + 0.4 * Math.sin(0.01 * m)), p: tw });
+      }
+      // draw from the far end inwards so the part near the knot sits on top
+      return pts;
+    };
+    const loop = (dir, t) => {
+      const g = dir > 0 ? 1 - smooth((t - 120) / 780) : 1 - smooth((t - 400) / 750);
+      if (g <= 0.02) return null;
+      const s = g, o = { x: K.x + dir * 3, y: K.y - 3 };
+      const P0 = o, tip = { x: o.x + dir * 86 * s, y: o.y - 12 * s - 6 * (1 - s) };
+      const up1 = { x: o.x + dir * 18 * s, y: o.y - 52 * s }, up2 = { x: o.x + dir * 80 * s, y: o.y - 50 * s };
+      const dn1 = { x: o.x + dir * 92 * s, y: o.y + 22 * s }, dn2 = { x: o.x + dir * 22 * s, y: o.y + 26 * s };
+      const pts = [];
+      for (let i = 0; i <= 26; i++) { const u = i / 26, p = bez(P0, up1, up2, tip, u); pts.push({ x: p.x, y: p.y, p: 0.1 + 0.32 * Math.sin(Math.PI * u) }); }
+      for (let i = 1; i <= 26; i++) { const u = i / 26, p = bez(tip, dn1, dn2, P0, u); pts.push({ x: p.x, y: p.y, p: -0.2 - 0.5 * Math.sin(Math.PI * u) }); }
+      return { pts, w: RW * (0.78 + 0.2 * s) };
+    };
+    const drawRibbon = (t) => {
+      cxR.clearRect(0, 0, cvRib.width, cvRib.height);
+      if (t > 3100) return;
+      const fade = 1 - smooth((t - 2600) / 500);
+      for (const dir of [-1, 1]) strand(dir, t) && strip(cxR, strand(dir, t), RW, fade, t > 1000 ? 1.6 : 0.6);
+      for (const dir of [-1, 1]) { const lp = loop(dir, t); if (lp) strip(cxR, lp.pts, lp.w, 1, 2.2); }
+      const kg = 1 - smooth((t - 980) / 260);
+      if (kg > 0.01) {
+        const wob = Math.sin(t * 0.018) * 0.12 * smooth(t / 300) * (1 - smooth((t - 900) / 200)), sc = 0.9 + 0.1 * Math.cos(t * 0.012);
+        const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10 - 0.5; pts.push({ x: K.x + 3 * Math.sin(u * 3) + wob * 20 * u, y: K.y + u * 30 * sc, p: 0.5 * u + wob }); }
+        strip(cxR, pts, 28 * sc, kg, 1.2);
+      }
+    };
+
+    /* ---------- one frame ---------- */
+    function draw(t, force) {
+      if (!force && t === lastT) return;
+      lastT = t; if (needSize) { needSize = false; sizeCanvases(); }
+      const c = camC(t);
+      cxB.clearRect(0, 0, cvBack.width, cvBack.height); cxF.clearRect(0, 0, cvFront.width, cvFront.height);
+      for (const l of BACK) drawLayer(cxB, l, c);
+      for (const l of FRONT) drawLayer(cxF, l, c);
+      phEl.style.transform = `scale(${(layerScale(PH, c) / PH.R).toFixed(5)})`;
+      drawRibbon(t);
+    }
+    const loopFrame = () => { draw(clock ? clock.currentTime || 0 : 0); raf = requestAnimationFrame(loopFrame); };
+    const stopLoop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
+    W.addEventListener('resize', () => { needSize = true; draw(lastT < 0 ? 0 : lastT, true); });
+    requestAnimationFrame(() => draw(0, true));
+    const gone = ['.g-env', '.g-rib', '.g-burst', '.g-fly', '.g-mont.m0', '.g-mont.m1'];
     const out = 'cubic-bezier(.2,.7,.2,1)';
 
     return {
       tl,
-      images: LAYERS.filter((l) => l.n !== 'photo' && l.n !== 'gate').map((l) => P + l.n + '.webp').concat(['gate_base', 'gate_L', 'gate_R', 'paper', 'rb_band_L', 'rb_band_R', 'rb_loop_L', 'rb_loop_R', 'rb_tail_L', 'rb_tail_R', 'rb_knot'].map((n) => P + n + '.webp')),
+      images: BACK.concat(FRONT).filter((l) => l.n !== 'gate').map((l) => P + l.n + '.webp').concat(['gate_base', 'gate_L', 'gate_R', 'paper'].map((n) => P + n + '.webp')),
       play() {
         const A = tl.add;
         // 1. the bow is pulled undone
         A(q('.g-cover'), [{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
-        // like a real bow: the right tail is tugged, its loop slides back through the knot, then the left loop
-        // follows; the knot tightens, wobbles and lets go; the band goes slack and slips off both sides
-        const pull = 'cubic-bezier(.45,0,.3,1)';
-        A(part('tail_R'), [{ transform: 'translate(0,0) rotate(0deg) scaleY(1)' }, { transform: 'translate(1px,0) rotate(-4deg) scaleY(1.04)', offset: 0.18 }, { transform: 'translate(3px,1px) rotate(-13deg) scaleY(1.2)', offset: 0.55 }, { transform: 'translate(5px,2px) rotate(-19deg) scaleY(1.32)', offset: 0.82 }, { transform: 'translate(5px,2px) rotate(-16deg) scaleY(1.3)' }], { duration: 1050, easing: pull });
-        A(part('loop_R'), [{ transform: 'scale(1,1) rotate(0deg)', opacity: 1 }, { transform: 'scale(.9,.95) rotate(2deg)', opacity: 1, offset: 0.2 }, { transform: 'scale(.45,.8) rotate(9deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(.12,.6) rotate(14deg)', opacity: 1, offset: 0.85 }, { transform: 'scale(.02,.5) rotate(16deg)', opacity: 0 }], { delay: 120, duration: 780, easing: pull });
-        A(part('loop_L'), [{ transform: 'scale(1,1) rotate(0deg)', opacity: 1 }, { transform: 'scale(.97,1) rotate(-1deg)', opacity: 1, offset: 0.25 }, { transform: 'scale(.5,.82) rotate(-8deg)', opacity: 1, offset: 0.62 }, { transform: 'scale(.12,.62) rotate(-12deg)', opacity: 1, offset: 0.86 }, { transform: 'scale(.02,.5) rotate(-14deg)', opacity: 0 }], { delay: 420, duration: 720, easing: pull });
-        A(part('tail_L'), [{ transform: 'rotate(0deg) scaleY(1)' }, { transform: 'rotate(-2deg) scaleY(1)', offset: 0.3 }, { transform: 'rotate(7deg) scaleY(1.1)', offset: 0.7 }, { transform: 'rotate(11deg) scaleY(1.16)' }], { delay: 380, duration: 900, easing: 'ease-in-out' });
-        A(part('knot'), [{ transform: 'scale(1) rotate(0deg)', opacity: 1 }, { transform: 'scale(.93) rotate(-3deg)', opacity: 1, offset: 0.25 }, { transform: 'scale(1.02) rotate(5deg)', opacity: 1, offset: 0.5 }, { transform: 'scale(1.1) rotate(-4deg)', opacity: 1, offset: 0.72 }, { transform: 'scale(.55) rotate(8deg)', opacity: 0 }], { delay: 150, duration: 1000, easing: 'ease-in-out' });
+        clock = A(q('.g-clock'), [{ opacity: 0 }, { opacity: 0 }], { duration: END });
+        needSize = true; stopLoop(); raf = requestAnimationFrame(loopFrame);
         // 2. a puff of petals where the knot was
         qa('.g-burst i').forEach((el, i) => {
           const a = (i / 14) * Math.PI * 2 + (i % 3) * 0.4, d = 70 + ((i * 37) % 80);
           A(el, [{ transform: 'translate(0,0) rotate(0deg) scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${(Math.cos(a) * d).toFixed(0)}px, ${(Math.sin(a) * d * 0.8 + 90).toFixed(0)}px) rotate(${200 + i * 40}deg) scale(1)`, opacity: 0 }], { delay: 950 + (i % 4) * 60, duration: 1300 + (i % 5) * 120, easing: 'cubic-bezier(.2,.6,.4,1)' });
         });
-        // 3. the band goes slack (a small sag and a loosening apart), then each half slides off with a flutter
-        const slip = { delay: T.slide, duration: 1900, easing: 'cubic-bezier(.4,0,.7,.6)' };
-        A(q('.g-half.L'), [{ transform: 'translate(0,0) rotate(0deg) skewY(0deg)' }, { transform: 'translate(-4px,5px) rotate(-.5deg) skewY(1.5deg)', offset: 0.14 }, { transform: 'translate(-12px,12px) rotate(-1.5deg) skewY(3deg)', offset: 0.26 }, { transform: 'translate(-80px,34px) rotate(-6deg) skewY(-4deg)', offset: 0.5 }, { transform: 'translate(-190px,80px) rotate(-11deg) skewY(5deg)', offset: 0.74 }, { transform: 'translate(-360px,160px) rotate(-19deg) skewY(-3deg)' }], slip);
-        A(q('.g-half.R'), [{ transform: 'translate(0,0) rotate(0deg) skewY(0deg)' }, { transform: 'translate(5px,6px) rotate(.5deg) skewY(-1.5deg)', offset: 0.14 }, { transform: 'translate(14px,14px) rotate(1.5deg) skewY(-3deg)', offset: 0.26 }, { transform: 'translate(86px,40px) rotate(5deg) skewY(4deg)', offset: 0.5 }, { transform: 'translate(200px,92px) rotate(10deg) skewY(-5deg)', offset: 0.74 }, { transform: 'translate(360px,175px) rotate(16deg) skewY(3deg)' }], slip);
         // 4. light finds the seam, then the doors swing inward
         A(q('.g-seam'), [{ opacity: 0, transform: 'scaleX(.2)' }, { opacity: 0.95, transform: 'scaleX(1)', offset: 0.45 }, { opacity: 0, transform: 'scaleX(7)' }], { delay: 1250, duration: 1500, easing: 'ease-in-out' });
         const door = { delay: T.doors, duration: T.doorsDur, easing: 'cubic-bezier(.6,.04,.3,1)' };
@@ -823,11 +953,7 @@ THEMES.garden = {
         fly('.b0', [[196, 500, -20, 0.5, 0], [150, 420, -34, 0.9, 1], [118, 330, -10, 1.2, 1], [60, 250, -40, 1.5, 1], [-50, 130, -30, 1.9, 0]], { delay: 2300, duration: 3200 });
         fly('.b1', [[204, 520, 20, 0.5, 0], [250, 450, 36, 0.8, 1], [270, 350, 8, 1.1, 1], [340, 290, 40, 1.4, 1], [450, 190, 26, 1.8, 0]], { delay: 2750, duration: 3500 });
         fly('.b2', [[-30, 560, 50, 1.1, 0], [70, 470, 30, 1, 1], [170, 420, 60, 0.9, 1], [260, 320, 24, 0.8, 1], [330, 190, 40, 0.6, 0]], { delay: 7300, duration: 3400 });
-        // 6. the walk: dolly through the gate, under the arbor, up to the arch
-        for (const [l, kf] of frames) A(layer(l.n), kf, { delay: T.cam, duration: T.camDur });
-        const swing = { delay: T.gate, duration: T.gateDur, easing: 'cubic-bezier(.45,0,.2,1)' };
-        A(q('.g-leaf.L'), [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(82deg)' }], swing);
-        A(q('.g-leaf.R'), [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-82deg)' }], swing);
+        // 6. the walk (drawn on the canvases by the clock above)
         A(q('.g-glow'), [{ opacity: 0 }, { opacity: 0.4 }, { opacity: 0 }], { delay: 6100, duration: 2000, easing: 'ease-in-out' });
         A(q('.g-petals'), [{ opacity: 0 }, { opacity: 1 }], { delay: 3200, duration: 1800 });
         const line = [{ opacity: 0, transform: 'translate(-50%, 12px)' }, { opacity: 1, transform: 'translate(-50%, 0)', offset: 0.25 }, { opacity: 1, transform: 'translate(-50%, 0)', offset: 0.75 }, { opacity: 0, transform: 'translate(-50%, -8px)' }];
@@ -853,8 +979,8 @@ THEMES.garden = {
         A(q('.g-text .pl'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { delay: T.text + 2050, duration: 900, easing: out });
         return tl.done();
       },
-      settle() { passed.forEach((n) => { layer(n).style.display = 'none'; }); gone.forEach((s) => { q(s).style.display = 'none'; }); },
-      reset() { tl.reset(); passed.forEach((n) => { layer(n).style.display = ''; }); gone.forEach((s) => { q(s).style.display = ''; }); },
+      settle() { stopLoop(); draw(END, true); gone.forEach((s) => { q(s).style.display = 'none'; }); },
+      reset() { stopLoop(); tl.reset(); clock = null; needSize = true; gone.forEach((s) => { q(s).style.display = ''; }); draw(0, true); },
     };
   },
 };
