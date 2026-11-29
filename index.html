@@ -335,17 +335,17 @@ body.t-garden { background: var(--g-paper); color: var(--g-ink); }
 .t-garden .share button:first-child { background: var(--g-lilac); border-color: var(--g-lilac); color: #fff; }
 
 /* the letter on the first screen (stage px): back of a cream envelope, top flap down to a wax seal */
-.g-envl { position: absolute; inset: 0; pointer-events: none; transform-origin: 200px 300px; }
+.g-envl { position: absolute; inset: 0; pointer-events: none; transform-origin: 200px 190px; }
 .ev-back, .ev-inner, .ev-pocket, .ev-poly { position: absolute; inset: 0; }
-.ev-back { background-size: 400px 860px; background-color: #e9e1d5; }
-.ev-inner { clip-path: polygon(0 0, 400px 0, 400px 168px, 200px 338px, 0 168px); background-size: 100% 100%, 400px 860px; background-position: 0 0, 0 -60px; }
+.ev-back { clip-path: polygon(0 166px, 200px 336px, 400px 166px, 400px 860px, 0 860px); background-size: 400px 860px; background-color: #e9e1d5; }
+.ev-inner { clip-path: polygon(0 0, 400px 0, 400px 168px, 200px 338px, 0 168px); background: linear-gradient(to bottom, rgba(70, 58, 40, .05), rgba(70, 58, 40, .2)); }
 .ev-sh { position: absolute; inset: 0; filter: drop-shadow(0 3px 5px rgba(92, 74, 52, .24)); }
 .ev-sh.pocket { filter: drop-shadow(0 -1px 2px rgba(92, 74, 52, .16)); }
 .ev-pocket { clip-path: polygon(0 478px, 200px 350px, 400px 478px, 400px 860px, 0 860px); background-size: 400px 860px; background-color: #f6f1e9; background-blend-mode: multiply; }
 .ev-pocket::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 30%); }
 .ev-hinge { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 200px 160px; }
 .ev-flap { position: absolute; inset: 0; transform-origin: 50% 0; transform-style: preserve-3d; }
-.ev-face { transform-origin: 50% 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ev-face { position: absolute; inset: 0; }
 .ev-face.in { transform: rotateY(180deg); transform-origin: 50% 50%; }
 .ev-poly { clip-path: polygon(0 0, 400px 0, 400px 168px, 200px 338px, 0 168px); background-size: 400px 860px; background-color: #fbf8f2; background-blend-mode: multiply; }
 .ev-poly::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 60%); }
@@ -360,6 +360,9 @@ body.t-garden { background: var(--g-paper); color: var(--g-ink); }
 .g-cover .g-pulse { top: 338px; border-color: rgba(214, 160, 156, .9); }
 .g-cover .g-hint { top: 740px; }
 .g-burst i { top: 334px; }
+.g-burst { display: none; }
+.ev-sh.flapsh .ev-poly { background: #f3ede3; }
+.ev-svg { position: absolute; left: 0; top: 0; width: 400px; height: 860px; }
 
 </style>
 <div id="home" class="home">
@@ -772,18 +775,16 @@ THEMES.garden = {
     const letters = (s) => Array.from(s).map((c) => `<span class="ch">${esc(c)}</span>`).join('');
     const sparkAt = [[44, 214], [352, 196], [28, 432], [374, 404], [96, 148], [310, 132], [200, 118]];
     if (!keep) stage.innerHTML = `
-      <div class="g-scene"><canvas class="g-cv back" aria-hidden="true"></canvas>${photo}<canvas class="g-cv front" aria-hidden="true"></canvas><div class="g-glow"></div><div class="g-petals">${petals}</div><div class="g-mist"></div><div class="g-shade"></div><div class="g-seam"></div></div>
+      <div class="g-scene"><canvas class="g-cv back" aria-hidden="true"></canvas>${photo}<canvas class="g-cv front" aria-hidden="true"></canvas><div class="g-glow"></div><div class="g-petals">${petals}</div><div class="g-mist"></div><div class="g-shade"></div></div>
       <div class="g-spark">${sparkAt.map(([x, y], i) => `<i style="left:${x}px;top:${y}px;animation-delay:${(i * 0.37).toFixed(2)}s"></i>`).join('')}</div>
       <p class="g-line l1">${esc(I.lines[0])}</p><p class="g-line l2">${esc(I.lines[1])}</p>
       <div class="g-text"><p class="cap"><i></i>The Wedding of<i></i></p><p class="nm" aria-label="${esc(I.groom.name)} 그리고 ${esc(I.bride.name)}">${letters(I.groom.name)}<span class="ch amp">&amp;</span>${letters(I.bride.name)}</p><p class="dt">${WHEN.dots} ${WHEN.dowKo} ${WHEN.time}</p><p class="pl">${esc(I.venue.place)} ${esc(I.venue.hall)}</p></div>
-      <div class="g-env"><div class="g-door L" style="background-image:url(${P}paper.webp)"><i></i></div><div class="g-door R" style="background-image:url(${P}paper.webp)"><i></i></div></div>
       <div class="g-fly">${[0, 1, 2].map((i) => `<span class="g-bfly b${i}"><i class="l"></i><i class="r"></i></span>`).join('')}</div>
       <div class="g-envl" aria-hidden="true">
-        <div class="ev-back" style="background-image:url(${P}env_paper.webp)"></div><div class="ev-inner" style="background-image:linear-gradient(to bottom, rgba(84,68,48,.26), rgba(84,68,48,.05) 55%, rgba(84,68,48,.12)),url(${P}paper.webp)"></div>
+        <div class="ev-back" style="background-image:url(${P}env_paper.webp)"></div><div class="ev-inner"></div>
         <div class="ev-sh pocket"><div class="ev-pocket" style="background-image:url(${P}env_paper.webp)"></div></div>
         <p class="ev-script">We&#8217;d love to<br>celebrate with you</p><p class="ev-names">${esc(I.groom.first)} &amp; ${esc(I.bride.first)}<i></i>${WHEN.dots}</p>
-        <div class="ev-hinge"><div class="ev-flap"><div class="ev-sh ev-face out"><div class="ev-poly" style="background-image:url(${P}env_paper.webp)"></div></div><div class="ev-sh ev-face in"><div class="ev-poly" style="background-image:url(${P}env_paper.webp)"></div></div></div></div>
-        <div class="ev-seal"><img src="${P}seal.webp" alt=""></div>
+        <div class="ev-sh flapsh"><div class="ev-poly"></div></div><div class="ev-hinge"><div class="ev-flap"><div class="ev-face out"><svg class="ev-svg" viewBox="0 0 400 860" aria-hidden="true"><defs><pattern id="evp" patternUnits="userSpaceOnUse" width="400" height="860"><image href="${P}env_paper.webp" width="400" height="860"></image></pattern><linearGradient id="evg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"></stop><stop offset=".4" stop-color="#fff" stop-opacity="0"></stop></linearGradient></defs><polygon points="0,0 400,0 400,168 200,338 0,168" fill="url(#evp)"></polygon><polygon points="0,0 400,0 400,168 200,338 0,168" fill="#fbf8f2" fill-opacity=".45"></polygon><polygon points="0,0 400,0 400,168 200,338 0,168" fill="url(#evg)"></polygon></svg><div class="ev-seal"><img src="${P}seal.webp" alt=""></div></div></div></div>
       </div>
       <div class="g-burst">${Array.from({ length: 14 }, () => '<i></i>').join('')}</div>
       <div class="g-cover"><p class="en">WEDDING INVITATION</p><p class="nm">${esc(I.groom.first)}<i>&amp;</i>${esc(I.bride.first)}</p><p class="dt">${WHEN.dots}</p><span class="g-pulse"></span><p class="g-hint">봉인을 눌러 편지를 열어주세요</p></div><i class="g-clock"></i>`;
@@ -793,7 +794,7 @@ THEMES.garden = {
     const tl = makeTimeline();
     const T = { slide: 900, doors: 1700, doorsDur: 2200, cam: 2400, camDur: 10000, gate: 3300, gateDur: 2000, land: 12000, text: 14300 };
     const END = T.cam + T.camDur + 100;
-    const SH = 700; // the envelope plays first: everything after it (doors, walk, photos, names) starts this much later
+    const SH = -900; // timing of the walk relative to the original plan: it now starts as we go in through the opened letter
     const ease = cubicBezier(0.42, 0, 0.3, 1), swingE = cubicBezier(0.45, 0, 0.2, 1);
     const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
     const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -864,7 +865,7 @@ THEMES.garden = {
     const stopLoop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
     W.addEventListener('resize', () => { needSize = true; draw(lastT < 0 ? 0 : lastT, true); });
     requestAnimationFrame(() => draw(0, true));
-    const gone = ['.g-env', '.g-envl', '.g-burst', '.g-fly', '.g-mont.m0', '.g-mont.m1'];
+    const gone = ['.g-envl', '.g-burst', '.g-fly', '.g-mont.m0', '.g-mont.m1'];
     const out = 'cubic-bezier(.2,.7,.2,1)';
 
     return {
@@ -876,24 +877,20 @@ THEMES.garden = {
         A0(q('.g-cover'), [{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
         clock = A0(q('.g-clock'), [{ opacity: 0 }, { opacity: 0 }], { duration: END + SH });
         // 1. the letter: the wax seal is pressed, then lifts away; the flap folds back; we go in through the opening
-        A0(q('.ev-seal'), [{ transform: 'none', opacity: 1 }, { transform: 'scale(.95)', opacity: 1, offset: 0.18 }, { transform: 'translate(0,-8px) scale(1.06) rotate(-3deg)', opacity: 1, offset: 0.45 }, { transform: 'translate(16px,-52px) scale(1.34) rotate(-15deg)', opacity: 0 }], { duration: 820, easing: 'cubic-bezier(.4,0,.6,1)' });
-        A0(q('.ev-flap'), [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(178deg)' }], { delay: 560, duration: 1150, easing: 'cubic-bezier(.55,0,.3,1)' });
-        A0(q('.ev-face.out .ev-poly'), [{ opacity: 1 }, { opacity: 0.86 }], { delay: 560, duration: 560 });
-        A0(q('.g-envl'), [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.45)', opacity: 1, offset: 0.45 }, { transform: 'scale(2.7)', opacity: 0 }], { delay: 1480, duration: 900, easing: 'cubic-bezier(.5,0,.7,.4)' });
+        // the seal stays on the flap: a little press, then it rises with the flap as it folds back
+        A0(q('.ev-seal'), [{ transform: 'none' }, { transform: 'scale(.95)', offset: 0.45 }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' });
+        A0(q('.ev-sh.flapsh'), [{ opacity: 1 }, { opacity: 0 }], { delay: 380, duration: 260 });
+        // (the hinge is the top edge, so once the flap passes upright it is above the screen: it rises to edge-on and is gone)
+        A0(q('.ev-flap'), [{ transform: 'scale(1, 1)', opacity: 1 }, { transform: 'scale(1.015, .72)', opacity: 1, offset: 0.35 }, { transform: 'scale(1.035, .3)', opacity: 1, offset: 0.75 }, { transform: 'scale(1.04, .04)', opacity: 1, offset: 0.97 }, { transform: 'scale(1.04, .02)', opacity: 0 }], { delay: 380, duration: 820, easing: 'cubic-bezier(.5,0,.75,.6)' });
+        // through the opening we already see the garden gate: the letter grows past us as we walk in
+        A0(q('.g-envl'), [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 1, offset: 0.5 }, { transform: 'scale(3.4)', opacity: 0 }], { delay: 1250, duration: 1050, easing: 'cubic-bezier(.5,0,.6,.5)' });
         needSize = true; stopLoop(); raf = requestAnimationFrame(loopFrame);
         // 2. a puff of petals as the seal lets go
         qa('.g-burst i').forEach((el, i) => {
           const a = (i / 14) * Math.PI * 2 + (i % 3) * 0.4, d = 70 + ((i * 37) % 80);
           A(el, [{ transform: 'translate(0,0) rotate(0deg) scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${(Math.cos(a) * d).toFixed(0)}px, ${(Math.sin(a) * d * 0.8 + 90).toFixed(0)}px) rotate(${200 + i * 40}deg) scale(1)`, opacity: 0 }], { delay: 330 + (i % 4) * 60 - SH, duration: 1300 + (i % 5) * 120, easing: 'cubic-bezier(.2,.6,.4,1)' });
         });
-        // 4. light finds the seam, then the doors swing inward
-        A(q('.g-seam'), [{ opacity: 0, transform: 'scaleX(.2)' }, { opacity: 0.95, transform: 'scaleX(1)', offset: 0.45 }, { opacity: 0, transform: 'scaleX(7)' }], { delay: 1250, duration: 1500, easing: 'ease-in-out' });
-        const door = { delay: T.doors, duration: T.doorsDur, easing: 'cubic-bezier(.6,.04,.3,1)' };
-        A(q('.g-door.L'), [{ transform: 'rotateY(0deg)', opacity: 1 }, { opacity: 1, offset: 0.72 }, { transform: 'rotateY(98deg)', opacity: 0 }], door);
-        A(q('.g-door.R'), [{ transform: 'rotateY(0deg)', opacity: 1 }, { opacity: 1, offset: 0.72 }, { transform: 'rotateY(-98deg)', opacity: 0 }], door);
-        A(q('.g-door.L i'), [{ opacity: 0 }, { opacity: 0.55 }], door);
-        A(q('.g-door.R i'), [{ opacity: 0 }, { opacity: 0.6 }], door);
-        A(q('.g-shade'), [{ opacity: 1 }, { opacity: 0 }], { delay: T.doors, duration: T.doorsDur + 600, easing: 'ease-out' });
+        A0(q('.g-shade'), [{ opacity: 1 }, { opacity: 0 }], { delay: 900, duration: 2000, easing: 'ease-out' });
         // 5. butterflies: two escape as the doors open, one crosses the path later
         const fly = (sel, pts, o) => A(q(sel), pts.map(([x, y, r, s, op], i) => ({ transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`, opacity: op, offset: i / (pts.length - 1) })), Object.assign({ easing: 'ease-in-out' }, o));
         fly('.b0', [[196, 500, -20, 0.5, 0], [150, 420, -34, 0.9, 1], [118, 330, -10, 1.2, 1], [60, 250, -40, 1.5, 1], [-50, 130, -30, 1.9, 0]], { delay: 2300, duration: 3200 });
