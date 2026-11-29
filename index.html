@@ -865,18 +865,19 @@ THEMES.garden = {
     // out sideways the tail is pulled up through the knot and follows it out
     const strand = (dir, t) => {
       const pull = clamp((t - 0) / 1050), loopGone = dir > 0 ? smooth((t - 120) / 780) : smooth((t - 400) / 750);
-      const a0 = dir > 0 ? 1.08 : Math.PI - 1.12, a1 = dir > 0 ? 0.86 : Math.PI - 0.98;
+      const a0 = dir > 0 ? 1.22 : Math.PI - 1.26, a1 = dir > 0 ? 1.0 : Math.PI - 1.08;
       const ang = a0 + (a1 - a0) * smooth(pull);
-      const Lt = (dir > 0 ? 92 : 86) + 38 * loopGone, Lb = 250;
+      const Lt = (dir > 0 ? 168 : 158) + 38 * loopGone, Lb = 250; // long, trailing tails
       const F = { x: K.x + dir * Lb, y: K.y + 2 }, td = { x: Math.cos(ang), y: Math.sin(ang) };
       const rel = clamp((t - 1000) / 1750), d = 520 * rel * rel * (0.35 + 0.65 * rel);
       const A = 10 * smooth((t - 1000) / 500), TW = 1.15 * smooth((t - 1000) / 600), drop = 46 * rel * rel;
-      const at = (s) => (s < Lb ? { x: F.x - dir * s, y: F.y + (K.y - F.y) * (s / Lb) } : { x: K.x + td.x * (s - Lb), y: K.y + td.y * (s - Lb) });
+      // the tail falls in a soft S rather than a straight line
+      const at = (s) => { if (s < Lb) return { x: F.x - dir * s, y: F.y + (K.y - F.y) * (s / Lb) }; const u = s - Lb, bow = 13 * Math.sin(Math.PI * u / 120) * clamp(1 - u / 220) - 6 * Math.sin(Math.PI * clamp((u - 90) / 110)); return { x: K.x + td.x * u - td.y * bow * dir, y: K.y + td.y * u + td.x * bow * dir }; };
       const pts = [];
       for (let m = 0; m <= Lb + Lt; m += 4) {
         const s = m - d, p = s < 0 ? { x: F.x - dir * s, y: F.y } : at(s);
         const wv = A * Math.sin(0.042 * m - 0.0062 * t) * (0.5 + 0.5 * clamp(1 - Math.abs(s - Lb) / 60));
-        const tw = TW * Math.sin(0.026 * m + 0.0048 * t + (dir > 0 ? 0 : 1.7)) + (s > Lb ? 0.25 * dir * Math.sin(0.06 * (s - Lb)) : 0);
+        const tw = TW * Math.sin(0.026 * m + 0.0048 * t + (dir > 0 ? 0 : 1.7)) + (s > Lb ? 0.42 * dir * Math.sin(0.045 * (s - Lb)) : 0);
         pts.push({ x: p.x, y: p.y + wv + drop * (0.6 + 0.4 * Math.sin(0.01 * m)), p: tw });
       }
       // draw from the far end inwards so the part near the knot sits on top
@@ -886,9 +887,9 @@ THEMES.garden = {
       const g = dir > 0 ? 1 - smooth((t - 120) / 780) : 1 - smooth((t - 400) / 750);
       if (g <= 0.02) return null;
       const s = g, o = { x: K.x + dir * 3, y: K.y - 3 };
-      const P0 = o, tip = { x: o.x + dir * 86 * s, y: o.y - 12 * s - 6 * (1 - s) };
-      const up1 = { x: o.x + dir * 18 * s, y: o.y - 52 * s }, up2 = { x: o.x + dir * 80 * s, y: o.y - 50 * s };
-      const dn1 = { x: o.x + dir * 92 * s, y: o.y + 22 * s }, dn2 = { x: o.x + dir * 22 * s, y: o.y + 26 * s };
+      const P0 = o, tip = { x: o.x + dir * 92 * s, y: o.y - 16 * s - 6 * (1 - s) };
+      const up1 = { x: o.x + dir * 10 * s, y: o.y - 62 * s }, up2 = { x: o.x + dir * 92 * s, y: o.y - 64 * s };
+      const dn1 = { x: o.x + dir * 100 * s, y: o.y + 24 * s }, dn2 = { x: o.x + dir * 26 * s, y: o.y + 30 * s };
       const pts = [];
       for (let i = 0; i <= 26; i++) { const u = i / 26, p = bez(P0, up1, up2, tip, u); pts.push({ x: p.x, y: p.y, p: 0.1 + 0.32 * Math.sin(Math.PI * u) }); }
       for (let i = 1; i <= 26; i++) { const u = i / 26, p = bez(tip, dn1, dn2, P0, u); pts.push({ x: p.x, y: p.y, p: -0.2 - 0.5 * Math.sin(Math.PI * u) }); }
@@ -938,7 +939,7 @@ THEMES.garden = {
       const buf = gl.createBuffer();
       const M = 5; // points across the ribbon
       // a grid from a centre line: pts [{x,y,z,p}] (p = twist); w = width; s0 = material position of the first point
-      const gridFrom = (pts, w, step) => {
+      const gridFrom = (pts, w, step, notch) => {
         const n = pts.length, G = new Float32Array(n * M * 3);
         for (let i = 0; i < n; i++) {
           const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
@@ -947,6 +948,16 @@ THEMES.garden = {
           for (let j = 0; j < M; j++) {
             const v = (j / (M - 1) - 0.5) * w, o = (i * M + j) * 3;
             G[o] = pts[i].x - ty * v * c; G[o + 1] = pts[i].y + tx * v * c; G[o + 2] = (pts[i].z || 0) + v * s + 1.2 * (1 - (2 * j / (M - 1) - 1) ** 2);
+          }
+        }
+        if (notch) { // a V cut at the free end: the middle of the last rows is drawn back towards the knot
+          for (let r = 0; r < 3 && n - 1 - r > 0; r++) {
+            const i = n - 1 - r, o0 = i * M * 3, oB = (i - 1) * M * 3;
+            for (let j = 0; j < M; j++) {
+              const dep = notch * (1 - Math.abs(2 * j / (M - 1) - 1)) * (1 - r / 3), o = o0 + j * 3, ob = oB + j * 3;
+              const dx = G[o] - G[ob], dy = G[o + 1] - G[ob + 1], dl = Math.hypot(dx, dy) || 1;
+              G[o] -= (dx / dl) * dep; G[o + 1] -= (dy / dl) * dep;
+            }
           }
         }
         return { G, n, step };
@@ -982,8 +993,8 @@ THEMES.garden = {
       const T0 = 1000, DT = 1 / 120;
       let cloth = null;
       const makeCloth = (dir) => {
-        const pts = strand(dir, T0).map((p, i, arr) => ({ x: p.x, y: p.y, z: 1.5 + (i > arr.length - 34 ? 3 : 0), p: 0 }));
-        const g = gridFrom(pts, RW, 4), n = g.n, X = g.G.slice(), Xo = g.G.slice(), C = [];
+        const pts = strand(dir, T0).map((p, i, arr) => ({ x: p.x, y: p.y, z: 1.5 + (i > arr.length - 52 ? 4 * Math.sin(Math.PI * (1 - (arr.length - i) / 52)) : 0), p: p.p }));
+        const g = gridFrom(pts, RW, 4, 9), n = g.n, X = g.G.slice(), Xo = g.G.slice(), C = [];
         const idx = (i, j) => i * M + j, dist = (a, b) => Math.hypot(X[a * 3] - X[b * 3], X[a * 3 + 1] - X[b * 3 + 1], X[a * 3 + 2] - X[b * 3 + 2]);
         const add = (a, b, s) => C.push(a, b, dist(a, b), s);
         for (let i = 0; i < n; i++) for (let j = 0; j < M; j++) {
@@ -1042,7 +1053,7 @@ THEMES.garden = {
           const fade = 1 - smooth((t - 2700) / 500), grids = [];
           const cl = clothAt(t);
           if (cl) for (const c of cl) grids.push([{ G: c.X, n: c.n, step: 4 }, fade]);
-          else for (const dir of [-1, 1]) grids.push([gridFrom(lift(strand(dir, t), (i, n) => (i > n - 34 ? 2 + 2.5 * (1 - (n - i) / 34) : 1.5)), RW, 4), 1]);
+          else for (const dir of [-1, 1]) grids.push([gridFrom(lift(strand(dir, t), (i, n) => (i > n - 52 ? 2 + 4 * Math.sin(Math.PI * (1 - (n - i) / 52)) : 1.5)), RW, 4, 9), 1]);
           for (const dir of [-1, 1]) { const lp = loop(dir, t); if (lp) grids.push([gridFrom(lift(lp.pts, (i, n) => 4 + 20 * Math.sin(Math.PI * i / (n - 1))), lp.w, 4), 1]); }
           const kg = 1 - smooth((t - 980) / 260);
           if (kg > 0.01) {
