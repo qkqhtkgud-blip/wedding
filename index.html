@@ -658,7 +658,8 @@ function start() {
   if (!cur || cur.state !== 'closed' || $('.open-btn', inv).disabled) return;
   cur.state = 'playing';
   $('.open-btn', inv).hidden = true; $('.skip-btn', inv).hidden = false;
-  playMusic(true);
+  // music already on (turned on with the music button, or replaying the opening) keeps going; otherwise it starts
+  if (audio.paused) playMusic(false);
   const mine = cur;
   cur.ctl.play().then((ok) => { if (ok && cur === mine) finishOpening(); });
   if (reduceMotion) cur.ctl.tl.finish();
