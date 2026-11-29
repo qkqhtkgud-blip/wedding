@@ -783,7 +783,7 @@ THEMES.garden = {
     const frames = LAYERS.map((l) => [l, camFrames(l)]);
     const passed = ['far2', 'arbor', 'far1', 'mid', 'gate', 'wisteria', 'fg_L', 'fg_R'];
     const gone = ['.g-env', '.g-ribbon', '.g-burst', '.g-fly', '.g-mont.m0', '.g-mont.m1'];
-    const T = { slide: 760, doors: 1700, doorsDur: 2200, cam: 2400, camDur: 10000, gate: 3300, gateDur: 2000, land: 12000, text: 14300 };
+    const T = { slide: 900, doors: 1700, doorsDur: 2200, cam: 2400, camDur: 10000, gate: 3300, gateDur: 2000, land: 12000, text: 14300 };
     const out = 'cubic-bezier(.2,.7,.2,1)';
 
     return {
@@ -793,20 +793,23 @@ THEMES.garden = {
         const A = tl.add;
         // 1. the bow is pulled undone
         A(q('.g-cover'), [{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
-        for (const s of ['L', 'R']) {
-          A(part('loop_' + s), [{ transform: 'scaleX(1)', opacity: 1 }, { transform: 'scaleX(.42)', opacity: 1, offset: 0.6 }, { transform: 'scaleX(.05)', opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.5,0,.8,.6)' });
-          A(part('tail_' + s), [{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.22)' }], { duration: 650, easing: 'ease-in' });
-        }
-        A(part('knot'), [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.12)', opacity: 1, offset: 0.4 }, { transform: 'scale(.4)', opacity: 0 }], { delay: 460, duration: 380, easing: 'ease-in' });
+        // like a real bow: the right tail is tugged, its loop slides back through the knot, then the left loop
+        // follows; the knot tightens, wobbles and lets go; the band goes slack and slips off both sides
+        const pull = 'cubic-bezier(.45,0,.3,1)';
+        A(part('tail_R'), [{ transform: 'translate(0,0) rotate(0deg) scaleY(1)' }, { transform: 'translate(1px,0) rotate(-4deg) scaleY(1.04)', offset: 0.18 }, { transform: 'translate(3px,1px) rotate(-13deg) scaleY(1.2)', offset: 0.55 }, { transform: 'translate(5px,2px) rotate(-19deg) scaleY(1.32)', offset: 0.82 }, { transform: 'translate(5px,2px) rotate(-16deg) scaleY(1.3)' }], { duration: 1050, easing: pull });
+        A(part('loop_R'), [{ transform: 'scale(1,1) rotate(0deg)', opacity: 1 }, { transform: 'scale(.9,.95) rotate(2deg)', opacity: 1, offset: 0.2 }, { transform: 'scale(.45,.8) rotate(9deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(.12,.6) rotate(14deg)', opacity: 1, offset: 0.85 }, { transform: 'scale(.02,.5) rotate(16deg)', opacity: 0 }], { delay: 120, duration: 780, easing: pull });
+        A(part('loop_L'), [{ transform: 'scale(1,1) rotate(0deg)', opacity: 1 }, { transform: 'scale(.97,1) rotate(-1deg)', opacity: 1, offset: 0.25 }, { transform: 'scale(.5,.82) rotate(-8deg)', opacity: 1, offset: 0.62 }, { transform: 'scale(.12,.62) rotate(-12deg)', opacity: 1, offset: 0.86 }, { transform: 'scale(.02,.5) rotate(-14deg)', opacity: 0 }], { delay: 420, duration: 720, easing: pull });
+        A(part('tail_L'), [{ transform: 'rotate(0deg) scaleY(1)' }, { transform: 'rotate(-2deg) scaleY(1)', offset: 0.3 }, { transform: 'rotate(7deg) scaleY(1.1)', offset: 0.7 }, { transform: 'rotate(11deg) scaleY(1.16)' }], { delay: 380, duration: 900, easing: 'ease-in-out' });
+        A(part('knot'), [{ transform: 'scale(1) rotate(0deg)', opacity: 1 }, { transform: 'scale(.93) rotate(-3deg)', opacity: 1, offset: 0.25 }, { transform: 'scale(1.02) rotate(5deg)', opacity: 1, offset: 0.5 }, { transform: 'scale(1.1) rotate(-4deg)', opacity: 1, offset: 0.72 }, { transform: 'scale(.55) rotate(8deg)', opacity: 0 }], { delay: 150, duration: 1000, easing: 'ease-in-out' });
         // 2. a puff of petals where the knot was
         qa('.g-burst i').forEach((el, i) => {
           const a = (i / 14) * Math.PI * 2 + (i % 3) * 0.4, d = 70 + ((i * 37) % 80);
-          A(el, [{ transform: 'translate(0,0) rotate(0deg) scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${(Math.cos(a) * d).toFixed(0)}px, ${(Math.sin(a) * d * 0.8 + 90).toFixed(0)}px) rotate(${200 + i * 40}deg) scale(1)`, opacity: 0 }], { delay: 700 + (i % 4) * 60, duration: 1300 + (i % 5) * 120, easing: 'cubic-bezier(.2,.6,.4,1)' });
+          A(el, [{ transform: 'translate(0,0) rotate(0deg) scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${(Math.cos(a) * d).toFixed(0)}px, ${(Math.sin(a) * d * 0.8 + 90).toFixed(0)}px) rotate(${200 + i * 40}deg) scale(1)`, opacity: 0 }], { delay: 950 + (i % 4) * 60, duration: 1300 + (i % 5) * 120, easing: 'cubic-bezier(.2,.6,.4,1)' });
         });
-        // 3. both halves of the ribbon flutter off the envelope
-        const slip = { delay: T.slide, duration: 1600, easing: 'cubic-bezier(.45,0,.75,.55)' };
-        A(q('.g-half.L'), [{ transform: 'translate(0,0) rotate(0deg) skewY(0deg)' }, { transform: 'translate(-10px,10px) rotate(-1deg) skewY(2deg)', offset: 0.12 }, { transform: 'translate(-90px,36px) rotate(-7deg) skewY(-5deg)', offset: 0.45 }, { transform: 'translate(-210px,84px) rotate(-11deg) skewY(5deg)', offset: 0.72 }, { transform: 'translate(-360px,150px) rotate(-18deg) skewY(-3deg)' }], slip);
-        A(q('.g-half.R'), [{ transform: 'translate(0,0) rotate(0deg) skewY(0deg)' }, { transform: 'translate(10px,12px) rotate(1deg) skewY(-2deg)', offset: 0.12 }, { transform: 'translate(96px,44px) rotate(6deg) skewY(5deg)', offset: 0.45 }, { transform: 'translate(216px,96px) rotate(10deg) skewY(-5deg)', offset: 0.72 }, { transform: 'translate(360px,170px) rotate(15deg) skewY(3deg)' }], slip);
+        // 3. the band goes slack (a small sag and a loosening apart), then each half slides off with a flutter
+        const slip = { delay: T.slide, duration: 1900, easing: 'cubic-bezier(.4,0,.7,.6)' };
+        A(q('.g-half.L'), [{ transform: 'translate(0,0) rotate(0deg) skewY(0deg)' }, { transform: 'translate(-4px,5px) rotate(-.5deg) skewY(1.5deg)', offset: 0.14 }, { transform: 'translate(-12px,12px) rotate(-1.5deg) skewY(3deg)', offset: 0.26 }, { transform: 'translate(-80px,34px) rotate(-6deg) skewY(-4deg)', offset: 0.5 }, { transform: 'translate(-190px,80px) rotate(-11deg) skewY(5deg)', offset: 0.74 }, { transform: 'translate(-360px,160px) rotate(-19deg) skewY(-3deg)' }], slip);
+        A(q('.g-half.R'), [{ transform: 'translate(0,0) rotate(0deg) skewY(0deg)' }, { transform: 'translate(5px,6px) rotate(.5deg) skewY(-1.5deg)', offset: 0.14 }, { transform: 'translate(14px,14px) rotate(1.5deg) skewY(-3deg)', offset: 0.26 }, { transform: 'translate(86px,40px) rotate(5deg) skewY(4deg)', offset: 0.5 }, { transform: 'translate(200px,92px) rotate(10deg) skewY(-5deg)', offset: 0.74 }, { transform: 'translate(360px,175px) rotate(16deg) skewY(3deg)' }], slip);
         // 4. light finds the seam, then the doors swing inward
         A(q('.g-seam'), [{ opacity: 0, transform: 'scaleX(.2)' }, { opacity: 0.95, transform: 'scaleX(1)', offset: 0.45 }, { opacity: 0, transform: 'scaleX(7)' }], { delay: 1250, duration: 1500, easing: 'ease-in-out' });
         const door = { delay: T.doors, duration: T.doorsDur, easing: 'cubic-bezier(.6,.04,.3,1)' };
