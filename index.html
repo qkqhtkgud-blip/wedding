@@ -528,7 +528,7 @@ function bodyHTML(t) {
   <section class="sec sec-map"><div class="sec-in">${head('map')}
     <div class="venue rv"><h3>${esc(I.venue.place)}</h3><p>${esc((I.venue.floor ? I.venue.floor + ' ' : '') + I.venue.hall)}</p>
       <p class="addr"><span class="addr-text">${fill(I.venue.addr)}</span><button class="chip" data-copy="${esc(I.venue.addr)}" data-copy-el=".addr-text">주소 복사</button></p></div>
-    <div class="map-embed rv"><iframe src="https://maps.google.com/maps?q=${q}&z=16&hl=ko&output=embed" title="예식장 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe><a class="map-tap" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener"><span>카카오맵에서 크게 보기</span></a></div>
+    <div class="map-embed rv"><iframe src="https://maps.google.com/maps?q=${q}&t=h&z=17&hl=ko&output=embed" title="예식장 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe><a class="map-tap" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener"><span>카카오맵에서 크게 보기</span></a></div>
     <div class="map-links rv"><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a><a href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">카카오맵</a></div>
     <ul class="ways rv">${I.ways.map(([a, b]) => `<li><b>${esc(a)}</b><span>${fill(b)}</span></li>`).join('')}</ul>
   </div></section>
