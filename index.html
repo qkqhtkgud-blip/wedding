@@ -390,8 +390,8 @@ const INFO = {
     ['주차', '예식장 주차장 (만차 시 경산시민운동장 주차장)'],
   ],
   accounts: {
-    groom: [{ who: '신랑 전세원', bank: '[은행]', no: '[계좌번호]' }],
-    bride: [{ who: '신부 김희은', bank: '[은행]', no: '[계좌번호]' }],
+    groom: [{ who: '신랑 전세원', bank: '신한은행', no: '110-382-297549' }],
+    bride: [{ who: '신부 김희은', bank: '신한은행', no: '110-372-963039' }],
   },
   thanks: '함께해 주시는 모든 분들께\n감사의 마음을 전합니다.',
 };
@@ -536,7 +536,6 @@ function bodyHTML(t) {
     <p class="rv end-names">${esc(I.groom.first)} · ${esc(I.bride.first)} 올림</p>
     ${FINAL ? '<div class="share rv"><button data-share>청첩장 공유하기</button><button data-link>링크 복사</button></div>' : ''}
     <button class="replay rv" data-replay>오프닝 다시 보기</button>
-    <small>[ ] 안의 내용은 아직 받지 못한 정보입니다</small>
   </div></section>`;
 }
 function tickCount() {
