@@ -921,7 +921,7 @@ THEMES.garden = {
       const VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;varying vec3 vN;varying vec2 vU;varying float vZ;' +
         'void main(){float f=1100.0/(1100.0-aP.z);vec2 s=vec2(200.0,430.0)+(aP.xy-vec2(200.0,430.0))*f;' +
         'gl_Position=vec4(s.x/200.0-1.0,1.0-s.y/430.0,0.0,1.0);vN=aN;vU=aU;vZ=aP.z;}';
-      const FS = 'precision mediump float;varying vec3 vN;varying vec2 vU;varying float vZ;uniform float uA;' +
+      const FS = 'precision mediump float;varying vec3 vN;varying vec2 vU;varying float vZ;uniform float uA;uniform float uK;' +
         'void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float nv=abs(N.z);' +
         'vec3 L=normalize(vec3(-0.35,-0.55,0.76));float d=dot(N,L);' +
         'float lit=0.8+0.28*max(d,0.0)+0.2*max(-d,0.0);' +            // sheer: light also comes through from behind
@@ -932,24 +932,29 @@ THEMES.garden = {
         'vec3 body=vec3(0.985,0.975,0.958)*lit+vec3(sheen+spec);' +
         'vec3 hemC=vec3(0.96,0.93,0.875)*(0.86+0.14*lit)+vec3(0.6*sheen);' +
         'vec3 col=mix(body,hemC,edge);' +
-        'float a=mix(0.32+0.36*(1.0-nv)+weave,0.92,edge)*uA;a=clamp(a,0.0,0.96);' +
+        'float a=mix(0.32+0.36*(1.0-nv)+weave,0.92,edge);' +
+        // the knot is many layers pulled tight: denser, and shaded round like a little roll
+        'col*=mix(1.0,0.74+0.26*pow(nv,0.7),uK);a=mix(a,min(0.95,a*2.3),uK);a=clamp(a*uA,0.0,0.96);' +
         'gl_FragColor=vec4(min(col,vec3(1.0))*a,a);}';
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
       const pr = gl.createProgram();
       try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; } catch (e) { return null; }
-      const loc = { p: gl.getAttribLocation(pr, 'aP'), n: gl.getAttribLocation(pr, 'aN'), u: gl.getAttribLocation(pr, 'aU'), a: gl.getUniformLocation(pr, 'uA') };
+      const loc = { p: gl.getAttribLocation(pr, 'aP'), n: gl.getAttribLocation(pr, 'aN'), u: gl.getAttribLocation(pr, 'aU'), a: gl.getUniformLocation(pr, 'uA'), kn: gl.getUniformLocation(pr, 'uK') };
       const buf = gl.createBuffer();
-      const M = 5; // points across the ribbon
+      const M = 7; // points across the ribbon (enough for gathers to fold)
       // a grid from a centre line: pts [{x,y,z,p}] (p = twist); w = width; s0 = material position of the first point
-      const gridFrom = (pts, w, step, notch) => {
+      // taper (0..1): how tightly the ribbon is gathered into the knot; near the knot it narrows and pleats
+      const gridFrom = (pts, w, step, notch, taper) => {
         const n = pts.length, G = new Float32Array(n * M * 3);
         for (let i = 0; i < n; i++) {
           const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
           let tx = b.x - a.x, ty = b.y - a.y; const dd = Math.hypot(tx, ty) || 1; tx /= dd; ty /= dd;
           const c = Math.cos(pts[i].p), s = Math.sin(pts[i].p);
           for (let j = 0; j < M; j++) {
-            const v = (j / (M - 1) - 0.5) * w, o = (i * M + j) * 3;
-            G[o] = pts[i].x - ty * v * c; G[o + 1] = pts[i].y + tx * v * c; G[o + 2] = (pts[i].z || 0) + v * s + 1.2 * (1 - (2 * j / (M - 1) - 1) ** 2);
+            const gk = taper ? smooth(Math.hypot(pts[i].x - K.x, pts[i].y - K.y) / 46) : 1, pinch = taper ? 1 - taper * (1 - gk) : 1;
+            const v = (j / (M - 1) - 0.5) * w * (0.22 + 0.78 * pinch), o = (i * M + j) * 3;
+            const pleat = taper ? taper * (1 - gk) * 4.5 * (j % 2 ? 1 : -1) * (1 - Math.abs(2 * j / (M - 1) - 1) * 0.5) : 0;
+            G[o] = pts[i].x - ty * v * c; G[o + 1] = pts[i].y + tx * v * c; G[o + 2] = (pts[i].z || 0) + v * s + 1.2 * (1 - (2 * j / (M - 1) - 1) ** 2) + pleat + (taper ? taper * (1 - gk) * 5 : 0);
           }
         }
         if (notch) { // a V cut at the free end: the middle of the last rows is drawn back towards the knot
@@ -1055,19 +1060,24 @@ THEMES.garden = {
           const fade = 1 - smooth((t - 3000) / 500), grids = [];
           const cl = clothAt(t);
           if (cl) for (const c of cl) grids.push([{ G: c.X, n: c.n, step: 4 }, fade]);
-          else for (const dir of [-1, 1]) grids.push([gridFrom(lift(strand(dir, t), (i, n) => (i > n - 52 ? 2 + 4 * Math.sin(Math.PI * (1 - (n - i) / 52)) : 1.5)), RW, 4, 9), 1]);
-          for (const dir of [-1, 1]) { const lp = loop(dir, t); if (lp) grids.push([gridFrom(lift(lp.pts, (i, n) => 4 + 16 * (1 - Math.cos(2 * Math.PI * i / (n - 1))) / 2), lp.w, 4), 1]); }
-          const kg = 1 - smooth((t - 980) / 260);
+          const kg = 1 - smooth((t - 980) / 260), tight = kg * (1 - 0.45 * smooth((t - 500) / 500)); // the knot loosens as the loops go
+          if (!cl) for (const dir of [-1, 1]) grids.push([gridFrom(lift(strand(dir, t), (i, n) => (i > n - 52 ? 2 + 4 * Math.sin(Math.PI * (1 - (n - i) / 52)) : 1.5)), RW, 4, 9, tight), 1]);
+          for (const dir of [-1, 1]) { const lp = loop(dir, t); if (lp) grids.push([gridFrom(lift(lp.pts, (i, n) => 4 + 16 * (1 - Math.cos(2 * Math.PI * i / (n - 1))) / 2), lp.w, 4, 0, tight), 1]); }
           if (kg > 0.01) {
-            const wob = Math.sin(t * 0.018) * 0.12 * smooth(t / 300) * (1 - smooth((t - 900) / 200)), sc = 0.9 + 0.1 * Math.cos(t * 0.012);
-            for (const [dx, w0] of [[-4, 0.9], [4, 1]]) { const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10 - 0.5; pts.push({ x: K.x + dx + 2 * Math.sin(u * 3) + wob * 16 * u, y: K.y + u * 26 * sc, z: 10 - 16 * u * u, p: 0.9 * u + wob }); }
-              grids.push([gridFrom(pts, 15 * sc * w0, 3), kg]); }
+            // the knot: the gathered ribbon wrapped round twice, a small rounded roll; it swells and slackens as it is untied
+            const wob = Math.sin(t * 0.018) * 0.1 * smooth(t / 300) * (1 - smooth((t - 900) / 200)), loose = 1 + 0.35 * smooth((t - 500) / 480);
+            for (const [dy, hw, tilt] of [[-5.5, 14, -0.08], [5, 15, 0.06]]) {
+              const pts = [], half = 13.5 * loose;
+              for (let i = 0; i <= 14; i++) { const u = i / 14 - 0.5; pts.push({ x: K.x + u * 2 * half, y: K.y + dy * loose + u * 2 * half * (tilt + wob), z: 6 + 13 * Math.cos(Math.PI * u) * Math.min(1, 1.15 / loose), p: 2.3 * u * Math.abs(2 * u) ** 0.6 }); } // the wrap turns away round the sides
+              grids.push([gridFrom(pts, hw * loose, 2), kg, 1]);
+            }
           }
           for (const [g, a] of grids) shadow(g, a);
           gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
           gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-          for (const [g, a] of grids) {
+          for (const [g, a, knot] of grids) {
             vc = 0; push(g); if (!vc) continue;
+            gl.uniform1f(loc.kn, knot ? 1 : 0);
             gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, vc), gl.DYNAMIC_DRAW);
             gl.enableVertexAttribArray(loc.p); gl.vertexAttribPointer(loc.p, 3, gl.FLOAT, false, 32, 0);
             gl.enableVertexAttribArray(loc.n); gl.vertexAttribPointer(loc.n, 3, gl.FLOAT, false, 32, 12);
