@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#f8f4ec">
 <style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+KR:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Nanum+Pen+Script&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+KR:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Nanum+Pen+Script&family=Instrument+Serif:ital@0;1&family=Pinyon+Script&display=swap">
 <style>
 /* Layout: a phone-width column. Home is a quiet board of three poster cards; each draft is a full-screen
    opening stage (400x860 design units, scaled to cover) followed by the scrolling invitation. */
@@ -333,6 +333,33 @@ body.t-garden { background: var(--g-paper); color: var(--g-ink); }
 
 .t-garden .share button { color: var(--g-ink); border-color: #b9c2ac; background: rgba(255, 255, 255, .5); }
 .t-garden .share button:first-child { background: var(--g-lilac); border-color: var(--g-lilac); color: #fff; }
+
+/* the letter on the first screen (stage px): back of a cream envelope, top flap down to a wax seal */
+.g-envl { position: absolute; inset: 0; pointer-events: none; transform-origin: 200px 300px; }
+.ev-back, .ev-inner, .ev-pocket, .ev-poly { position: absolute; inset: 0; }
+.ev-back { background-size: 400px 860px; background-color: #e9e1d5; }
+.ev-inner { clip-path: polygon(0 0, 400px 0, 400px 168px, 200px 338px, 0 168px); background-size: 100% 100%, 400px 860px; background-position: 0 0, 0 -60px; }
+.ev-sh { position: absolute; inset: 0; filter: drop-shadow(0 3px 5px rgba(92, 74, 52, .24)); }
+.ev-sh.pocket { filter: drop-shadow(0 -1px 2px rgba(92, 74, 52, .16)); }
+.ev-pocket { clip-path: polygon(0 478px, 200px 350px, 400px 478px, 400px 860px, 0 860px); background-size: 400px 860px; background-color: #f6f1e9; background-blend-mode: multiply; }
+.ev-pocket::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 30%); }
+.ev-hinge { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 200px 160px; }
+.ev-flap { position: absolute; inset: 0; transform-origin: 50% 0; transform-style: preserve-3d; }
+.ev-face { transform-origin: 50% 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ev-face.in { transform: rotateY(180deg); transform-origin: 50% 50%; }
+.ev-poly { clip-path: polygon(0 0, 400px 0, 400px 168px, 200px 338px, 0 168px); background-size: 400px 860px; background-color: #fbf8f2; background-blend-mode: multiply; }
+.ev-poly::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 60%); }
+.ev-face.in .ev-poly { background-color: #ece3d4; }
+.ev-face.in .ev-poly::after { background: linear-gradient(to top, rgba(80, 64, 44, .2), rgba(80, 64, 44, 0)); }
+.ev-seal { position: absolute; left: 112px; top: 250px; width: 176px; height: 176px; filter: drop-shadow(0 7px 9px rgba(112, 70, 62, .3)) drop-shadow(0 1px 1px rgba(112, 70, 62, .35)); }
+.ev-seal img { position: static; width: 100%; height: 100%; }
+.ev-script { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font: 400 34px/1.4 'Pinyon Script', 'Cormorant Garamond', cursive; color: rgba(96, 86, 74, .62); text-shadow: 0 1px 0 rgba(255, 255, 255, .75); }
+.ev-names { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font-size: 13px; letter-spacing: .22em; text-indent: .22em; color: rgba(96, 86, 74, .72); }
+.ev-names i { display: inline-block; width: 18px; height: 1px; margin: 0 10px 4px; background: currentColor; opacity: .5; }
+.g-cover .en, .g-cover .nm, .g-cover .dt { display: none; }
+.g-cover .g-pulse { top: 338px; border-color: rgba(214, 160, 156, .9); }
+.g-cover .g-hint { top: 740px; }
+.g-burst i { top: 334px; }
 
 </style>
 <div id="home" class="home">
@@ -694,7 +721,7 @@ function boot() {
 }
 
 /* ---------- 시안 A · 정원 ----------
-   Envelope tied with a silk bow -> the bow comes undone in a puff of petals -> doors swing in and butterflies
+   A sealed letter -> the wax seal lifts away in a puff of petals, the flap folds back, we go in -> doors swing in and butterflies
    escape -> the gate opens -> a slow walk down the path, under a rose arbor -> the floral arch, where the
    photos dissolve one into the next -> names appear letter by letter. About 16 seconds. */
 THEMES.garden = {
@@ -751,21 +778,28 @@ THEMES.garden = {
       <div class="g-text"><p class="cap"><i></i>The Wedding of<i></i></p><p class="nm" aria-label="${esc(I.groom.name)} 그리고 ${esc(I.bride.name)}">${letters(I.groom.name)}<span class="ch amp">&amp;</span>${letters(I.bride.name)}</p><p class="dt">${WHEN.dots} ${WHEN.dowKo} ${WHEN.time}</p><p class="pl">${esc(I.venue.place)} ${esc(I.venue.hall)}</p></div>
       <div class="g-env"><div class="g-door L" style="background-image:url(${P}paper.webp)"><i></i></div><div class="g-door R" style="background-image:url(${P}paper.webp)"><i></i></div></div>
       <div class="g-fly">${[0, 1, 2].map((i) => `<span class="g-bfly b${i}"><i class="l"></i><i class="r"></i></span>`).join('')}</div>
-      <canvas class="g-cv g-rib" aria-hidden="true"></canvas><canvas class="g-cv g-rib3" aria-hidden="true"></canvas>
+      <div class="g-envl" aria-hidden="true">
+        <div class="ev-back" style="background-image:url(${P}env_paper.webp)"></div><div class="ev-inner" style="background-image:linear-gradient(to bottom, rgba(84,68,48,.26), rgba(84,68,48,.05) 55%, rgba(84,68,48,.12)),url(${P}paper.webp)"></div>
+        <div class="ev-sh pocket"><div class="ev-pocket" style="background-image:url(${P}env_paper.webp)"></div></div>
+        <p class="ev-script">We&#8217;d love to<br>celebrate with you</p><p class="ev-names">${esc(I.groom.first)} &amp; ${esc(I.bride.first)}<i></i>${WHEN.dots}</p>
+        <div class="ev-hinge"><div class="ev-flap"><div class="ev-sh ev-face out"><div class="ev-poly" style="background-image:url(${P}env_paper.webp)"></div></div><div class="ev-sh ev-face in"><div class="ev-poly" style="background-image:url(${P}env_paper.webp)"></div></div></div></div>
+        <div class="ev-seal"><img src="${P}seal.webp" alt=""></div>
+      </div>
       <div class="g-burst">${Array.from({ length: 14 }, () => '<i></i>').join('')}</div>
-      <div class="g-cover"><p class="en">WEDDING INVITATION</p><p class="nm">${esc(I.groom.first)}<i>&amp;</i>${esc(I.bride.first)}</p><p class="dt">${WHEN.dots}</p><span class="g-pulse"></span><p class="g-hint">리본을 눌러 열어주세요</p></div><i class="g-clock"></i>`;
+      <div class="g-cover"><p class="en">WEDDING INVITATION</p><p class="nm">${esc(I.groom.first)}<i>&amp;</i>${esc(I.bride.first)}</p><p class="dt">${WHEN.dots}</p><span class="g-pulse"></span><p class="g-hint">봉인을 눌러 편지를 열어주세요</p></div><i class="g-clock"></i>`;
     const q = (s) => stage.querySelector(s), qa = (s) => Array.from(stage.querySelectorAll(s));
 
     /* ---------- one clock for everything drawn by hand ---------- */
     const tl = makeTimeline();
     const T = { slide: 900, doors: 1700, doorsDur: 2200, cam: 2400, camDur: 10000, gate: 3300, gateDur: 2000, land: 12000, text: 14300 };
     const END = T.cam + T.camDur + 100;
+    const SH = 700; // the envelope plays first: everything after it (doors, walk, photos, names) starts this much later
     const ease = cubicBezier(0.42, 0, 0.3, 1), swingE = cubicBezier(0.45, 0, 0.2, 1);
     const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
     const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
     let clock = null, raf = 0, k = 2, lastT = -1, needSize = true; // canvas size is read only when the screen changes
-    const cvBack = q('.g-cv.back'), cvFront = q('.g-cv.front'), cvRib = q('.g-rib'), phEl = q('.g-photo');
-    const cxB = cvBack.getContext('2d'), cxF = cvFront.getContext('2d'), cxR = cvRib.getContext('2d');
+    const cvBack = q('.g-cv.back'), cvFront = q('.g-cv.front'), phEl = q('.g-photo');
+    const cxB = cvBack.getContext('2d'), cxF = cvFront.getContext('2d');
     const img = {};
     for (const n of BACK.concat(FRONT).map((l) => l.n).concat(['gate_base', 'gate_L', 'gate_R'])) {
       if (n === 'gate') continue;
@@ -775,7 +809,7 @@ THEMES.garden = {
     const sizeCanvases = () => {
       const w = stage.getBoundingClientRect().width || 400;
       k = Math.min(2, Math.max(1, (w / 400) * (W.devicePixelRatio || 1)));
-      for (const c of [cvBack, cvFront, cvRib]) { const cw = Math.round(400 * k), ch = Math.round(860 * k); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } }
+      for (const c of [cvBack, cvFront]) { const cw = Math.round(400 * k), ch = Math.round(860 * k); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } }
     };
     // draw an image into a (possibly huge) destination rect, cropped to the canvas so zoomed-in layers stay cheap
     const blit = (cx, im, dx, dy, dw, dh) => {
@@ -796,7 +830,7 @@ THEMES.garden = {
       if (l.n !== 'gate') { blit(cx, img[l.n], X(x), Y(y), w * s, h * s); cx.globalAlpha = 1; return; }
       blit(cx, img.gate_base, X(x), Y(y), w * s, h * s);
       // the two leaves swing into the garden: drawn in thin vertical strips, each foreshortened by its depth
-      const th = (82 * Math.PI / 180) * swingE(clamp((lastT - T.gate) / T.gateDur)), cs = Math.cos(th), sn = Math.sin(th), PERS = 620;
+      const th = (82 * Math.PI / 180) * swingE(clamp((lastT - SH - T.gate) / T.gateDur)), cs = Math.cos(th), sn = Math.sin(th), PERS = 620;
       for (const [side, x0, hinge] of [['L', 78, 81.5], ['R', 197, 318.5]]) {
         const im = img['gate_' + side]; if (!im || !im.complete || !im.naturalWidth) continue;
         const N = th < 0.01 ? 1 : 16, LW = 125, LH = 418, top = 222;
@@ -816,314 +850,41 @@ THEMES.garden = {
       cx.globalAlpha = 1;
     };
 
-    /* ---------- the satin bow: computed strips with twist, sheen and a soft shadow on the paper ---------- */
-    const K = { x: 200, y: 450 }, RW = 40;
-    const satin = (phi) => { // colour of a satin face turned by phi (0 = facing us)
-      const c = Math.cos(phi), f = Math.abs(c);
-      const sheen = Math.exp(-((phi - 0.45) ** 2) / 0.04) * 0.24 + Math.exp(-((phi + 0.8) ** 2) / 0.08) * 0.1;
-      const l = (0.64 + 0.36 * f) * (c < 0 ? 0.84 : 1);
-      const r = 246 * l + 255 * sheen, g = 240 * l + 252 * sheen, b = 228 * l + 244 * sheen;
-      return `rgb(${Math.min(255, r) | 0},${Math.min(255, g) | 0},${Math.min(255, b) | 0})`;
-    };
-    // pts: [{x,y,p}] along the centre line (p = twist); lift: how far it floats above the paper (shadow)
-    const strip = (cx, pts, w, alpha, lift) => {
-      const n = pts.length; if (n < 2 || alpha <= 0) return;
-      const L = [], R = [];
-      for (let i = 0; i < n; i++) {
-        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
-        let tx = b.x - a.x, ty = b.y - a.y; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
-        const hw = (w / 2) * Math.max(0.06, Math.abs(Math.cos(pts[i].p)));
-        L.push([pts[i].x - ty * hw, pts[i].y + tx * hw]); R.push([pts[i].x + ty * hw, pts[i].y - tx * hw]);
-      }
-      cx.globalAlpha = alpha;
-      // soft shadow: the outline drawn far away, with only its blurred shadow landing on the paper
-      cx.save();
-      const OFF = 5000;
-      cx.shadowColor = `rgba(70,58,38,${(0.3 + 0.05 * lift).toFixed(3)})`; cx.shadowBlur = (3 + 2.2 * lift) * k;
-      cx.shadowOffsetX = (OFF + 1 + 0.8 * lift) * k; cx.shadowOffsetY = (2 + 1.4 * lift) * k;
-      cx.beginPath();
-      L.forEach(([x, y], i) => (i ? cx.lineTo((x - OFF) * k, y * k) : cx.moveTo((x - OFF) * k, y * k)));
-      for (let i = n - 1; i >= 0; i--) cx.lineTo((R[i][0] - OFF) * k, R[i][1] * k);
-      cx.closePath(); cx.fillStyle = '#000'; cx.fill();
-      cx.restore();
-      // the satin itself, one quad per step, shaded by its twist
-      cx.lineWidth = 0.9; cx.lineJoin = 'round';
-      for (let i = 0; i < n - 1; i++) {
-        const col = satin((pts[i].p + pts[i + 1].p) / 2);
-        cx.fillStyle = col; cx.strokeStyle = col;
-        cx.beginPath(); cx.moveTo(L[i][0] * k, L[i][1] * k); cx.lineTo(L[i + 1][0] * k, L[i + 1][1] * k); cx.lineTo(R[i + 1][0] * k, R[i + 1][1] * k); cx.lineTo(R[i][0] * k, R[i][1] * k); cx.closePath(); cx.fill(); cx.stroke();
-      }
-      // woven sheen lines along the length and slightly darker selvedges
-      const line = (f, style, lw) => {
-        cx.beginPath();
-        for (let i = 0; i < n; i++) { const x = L[i][0] + (R[i][0] - L[i][0]) * f, y = L[i][1] + (R[i][1] - L[i][1]) * f; i ? cx.lineTo(x * k, y * k) : cx.moveTo(x * k, y * k); }
-        cx.strokeStyle = style; cx.lineWidth = lw * k; cx.stroke();
-      };
-      // light falls across the width of a satin band: brighter middle, softer edges
-      line(0.5, 'rgba(255,255,252,.22)', w * 0.36); line(0.5, 'rgba(255,255,252,.18)', w * 0.14);
-      line(0.12, 'rgba(160,146,120,.10)', w * 0.12); line(0.88, 'rgba(160,146,120,.10)', w * 0.12);
-      line(0.03, 'rgba(150,136,112,.32)', 0.8); line(0.97, 'rgba(150,136,112,.32)', 0.8);
-      cx.globalAlpha = 1;
-    };
-    const bez = (p0, p1, p2, p3, u) => { const v = 1 - u; return { x: v * v * v * p0.x + 3 * v * v * u * p1.x + 3 * v * u * u * p2.x + u * u * u * p3.x, y: v * v * v * p0.y + 3 * v * v * u * p1.y + 3 * v * u * u * p2.y + u * u * u * p3.y }; };
-    // one strand (band + tail) as a material line that can slide along its own path, so when the band is drawn
-    // out sideways the tail is pulled up through the knot and follows it out
-    const strand = (dir, t) => {
-      const pull = clamp((t - 0) / 1050), loopGone = dir > 0 ? smooth((t - 120) / 780) : smooth((t - 400) / 750);
-      const a0 = dir > 0 ? 1.3 : Math.PI - 1.34, a1 = dir > 0 ? 1.18 : Math.PI - 1.22;
-      const ang = a0 + (a1 - a0) * smooth(pull);
-      const Lt = (dir > 0 ? 372 : 356) + 40 * loopGone, Lb = 250; // tails that run down to the foot of the card
-      const F = { x: K.x + dir * Lb, y: K.y + 2 }, td = { x: Math.cos(ang), y: Math.sin(ang) };
-      const rel = clamp((t - 1000) / 2000), d = 920 * rel * rel * (0.35 + 0.65 * rel);
-      const A = 10 * smooth((t - 1000) / 500), TW = 1.15 * smooth((t - 1000) / 600), drop = 46 * rel * rel;
-      // the tail falls in a soft S rather than a straight line
-      const at = (s) => { if (s < Lb) return { x: F.x - dir * s, y: F.y + (K.y - F.y) * (s / Lb) }; const u = s - Lb, bow = -(14 * Math.sin(Math.PI * clamp(u / 260)) - 7 * Math.sin(Math.PI * clamp((u - 200) / 200))); return { x: K.x + td.x * u - td.y * bow * dir, y: K.y + td.y * u + td.x * bow * dir }; };
-      const pts = [];
-      for (let m = 0; m <= Lb + Lt; m += 4) {
-        const s = m - d, p = s < 0 ? { x: F.x - dir * s, y: F.y } : at(s);
-        const wv = A * Math.sin(0.042 * m - 0.0062 * t) * (0.5 + 0.5 * clamp(1 - Math.abs(s - Lb) / 60));
-        const tw = TW * Math.sin(0.026 * m + 0.0048 * t + (dir > 0 ? 0 : 1.7)) + (s > Lb ? 0.42 * dir * Math.sin(0.045 * (s - Lb)) : 0);
-        pts.push({ x: p.x, y: p.y + wv + drop * (0.6 + 0.4 * Math.sin(0.01 * m)), p: tw });
-      }
-      // draw from the far end inwards so the part near the knot sits on top
-      return pts;
-    };
-    const loop = (dir, t) => {
-      const g = dir > 0 ? 1 - smooth((t - 120) / 780) : 1 - smooth((t - 400) / 750);
-      if (g <= 0.02) return null;
-      const s = g, o = { x: K.x + dir * 4, y: K.y - 2 };
-      const ang = dir > 0 ? -0.6 : Math.PI + 0.6, ax = { x: Math.cos(ang), y: Math.sin(ang) }, sd = { x: -ax.y, y: ax.x };
-      const Lp = 158 * s, Wl = 36 * s, pts = [];
-      for (let i = 0; i <= 56; i++) {
-        const th = (i / 56) * Math.PI * 2, along = Lp * (1 - Math.cos(th)) / 2, side = Wl * Math.sin(th) * (0.35 + 0.65 * (1 - Math.cos(th)) / 2);
-        pts.push({ x: o.x + ax.x * along + sd.x * side, y: o.y + ax.y * along + sd.y * side, p: 0.3 * Math.sin(th) * dir });
-      }
-      return { pts, w: RW * (0.8 + 0.2 * s) };
-    };
-    const drawRibbon = (t) => {
-      cxR.clearRect(0, 0, cvRib.width, cvRib.height);
-      if (t > 3100) return;
-      const fade = 1 - smooth((t - 2600) / 500);
-      for (const dir of [-1, 1]) strand(dir, t) && strip(cxR, strand(dir, t), RW, fade, t > 1000 ? 1.6 : 0.6);
-      for (const dir of [-1, 1]) { const lp = loop(dir, t); if (lp) strip(cxR, lp.pts, lp.w, 1, 2.2); }
-      const kg = 1 - smooth((t - 980) / 260);
-      if (kg > 0.01) {
-        const wob = Math.sin(t * 0.018) * 0.12 * smooth(t / 300) * (1 - smooth((t - 900) / 200)), sc = 0.9 + 0.1 * Math.cos(t * 0.012);
-        const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10 - 0.5; pts.push({ x: K.x + 3 * Math.sin(u * 3) + wob * 20 * u, y: K.y + u * 30 * sc, p: 0.5 * u + wob }); }
-        strip(cxR, pts, 28 * sc, kg, 1.2);
-      }
-    };
-
-    /* ---------- the chiffon bow in 3D: WebGL fabric, physics once it lets go, a soft shadow on the paper ----------
-       Each piece of ribbon is a grid of points (along x across). Until the knot gives (1.0 s) the grid follows the
-       bow's shape; after that it is real cloth: points joined by springs, pulled out by its far end, falling a little,
-       stirred by air, never going through the paper. */
-    const cvRib3 = q('.g-rib3');
-    const rib3 = (() => {
-      let gl = null;
-      try { gl = cvRib3.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true }); } catch (e) { gl = null; }
-      if (!gl) return null;
-      const VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;varying vec3 vN;varying vec2 vU;varying float vZ;' +
-        'void main(){float f=1100.0/(1100.0-aP.z);vec2 s=vec2(200.0,430.0)+(aP.xy-vec2(200.0,430.0))*f;' +
-        'gl_Position=vec4(s.x/200.0-1.0,1.0-s.y/430.0,0.0,1.0);vN=aN;vU=aU;vZ=aP.z;}';
-      const FS = 'precision mediump float;varying vec3 vN;varying vec2 vU;varying float vZ;uniform float uA;uniform float uK;' +
-        'void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float nv=abs(N.z);' +
-        'vec3 L=normalize(vec3(-0.35,-0.55,0.76));float d=dot(N,L);' +
-        'float lit=0.8+0.28*max(d,0.0)+0.2*max(-d,0.0);' +            // sheer: light also comes through from behind
-        'float sheen=pow(1.0-nv,2.2)*0.5;' +                               // fabric brightens where it turns away
-        'float spec=pow(max(dot(reflect(-L,N),vec3(0.0,0.0,1.0)),0.0),14.0)*0.16;' +
-        'float weave=0.035*sin(vU.x*2.3)*sin(vU.y*70.0)+0.02*sin(vU.x*0.37+vU.y*9.0);' +
-        'float e=abs(vU.y*2.0-1.0);float edge=smoothstep(0.86,0.95,e);' +   // the stitched hem: a dense cream line
-        'vec3 body=vec3(0.985,0.975,0.958)*lit+vec3(sheen+spec);' +
-        'vec3 hemC=vec3(0.96,0.93,0.875)*(0.86+0.14*lit)+vec3(0.6*sheen);' +
-        'vec3 col=mix(body,hemC,edge);' +
-        'float a=mix(0.32+0.36*(1.0-nv)+weave,0.92,edge);' +
-        // the knot is many layers pulled tight: denser, and shaded round like a little roll
-        'col*=mix(1.0,0.74+0.26*pow(nv,0.7),uK);a=mix(a,min(0.95,a*2.3),uK);a=clamp(a*uA,0.0,0.96);' +
-        'gl_FragColor=vec4(min(col,vec3(1.0))*a,a);}';
-      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-      const pr = gl.createProgram();
-      try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; } catch (e) { return null; }
-      const loc = { p: gl.getAttribLocation(pr, 'aP'), n: gl.getAttribLocation(pr, 'aN'), u: gl.getAttribLocation(pr, 'aU'), a: gl.getUniformLocation(pr, 'uA'), kn: gl.getUniformLocation(pr, 'uK') };
-      const buf = gl.createBuffer();
-      const M = 7; // points across the ribbon (enough for gathers to fold)
-      // a grid from a centre line: pts [{x,y,z,p}] (p = twist); w = width; s0 = material position of the first point
-      // taper (0..1): how tightly the ribbon is gathered into the knot; near the knot it narrows and pleats
-      const gridFrom = (pts, w, step, notch, taper) => {
-        const n = pts.length, G = new Float32Array(n * M * 3);
-        for (let i = 0; i < n; i++) {
-          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
-          let tx = b.x - a.x, ty = b.y - a.y; const dd = Math.hypot(tx, ty) || 1; tx /= dd; ty /= dd;
-          const c = Math.cos(pts[i].p), s = Math.sin(pts[i].p);
-          for (let j = 0; j < M; j++) {
-            const gk = taper ? smooth(Math.hypot(pts[i].x - K.x, pts[i].y - K.y) / 46) : 1, pinch = taper ? 1 - taper * (1 - gk) : 1;
-            const v = (j / (M - 1) - 0.5) * w * (0.22 + 0.78 * pinch), o = (i * M + j) * 3;
-            const pleat = taper ? taper * (1 - gk) * 4.5 * (j % 2 ? 1 : -1) * (1 - Math.abs(2 * j / (M - 1) - 1) * 0.5) : 0;
-            G[o] = pts[i].x - ty * v * c; G[o + 1] = pts[i].y + tx * v * c; G[o + 2] = (pts[i].z || 0) + v * s + 1.2 * (1 - (2 * j / (M - 1) - 1) ** 2) + pleat + (taper ? taper * (1 - gk) * 5 : 0);
-          }
-        }
-        if (notch) { // a V cut at the free end: the middle of the last rows is drawn back towards the knot
-          for (let r = 0; r < 3 && n - 1 - r > 0; r++) {
-            const i = n - 1 - r, o0 = i * M * 3, oB = (i - 1) * M * 3;
-            for (let j = 0; j < M; j++) {
-              const dep = notch * (1 - Math.abs(2 * j / (M - 1) - 1)) * (1 - r / 3), o = o0 + j * 3, ob = oB + j * 3;
-              const dx = G[o] - G[ob], dy = G[o + 1] - G[ob + 1], dl = Math.hypot(dx, dy) || 1;
-              G[o] -= (dx / dl) * dep; G[o + 1] -= (dy / dl) * dep;
-            }
-          }
-        }
-        return { G, n, step };
-      };
-      // fill the vertex array for one grid: position, normal, (material px, across 0..1)
-      let V = new Float32Array(60000), vc = 0;
-      const push = (g) => {
-        const { G, n, step } = g, P = (i, j) => (Math.min(n - 1, Math.max(0, i)) * M + Math.min(M - 1, Math.max(0, j))) * 3;
-        const nor = (i, j) => {
-          const a = P(i + 1, j), b = P(i - 1, j), c = P(i, j + 1), d = P(i, j - 1);
-          const ux = G[a] - G[b], uy = G[a + 1] - G[b + 1], uz = G[a + 2] - G[b + 2], wx = G[c] - G[d], wy = G[c + 1] - G[d + 1], wz = G[c + 2] - G[d + 2];
-          let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz) || 1; return [nx / l, ny / l, nz / l];
-        };
-        const need = (n - 1) * (M - 1) * 6 * 8;
-        if (vc + need > V.length) { const nv = new Float32Array((vc + need) * 2); nv.set(V); V = nv; }
-        const put = (i, j) => { const o = P(i, j), N = nor(i, j); V[vc++] = G[o]; V[vc++] = G[o + 1]; V[vc++] = G[o + 2]; V[vc++] = N[0]; V[vc++] = N[1]; V[vc++] = N[2]; V[vc++] = i * step; V[vc++] = j / (M - 1); };
-        for (let i = 0; i < n - 1; i++) for (let j = 0; j < M - 1; j++) { put(i, j); put(i + 1, j); put(i + 1, j + 1); put(i, j); put(i + 1, j + 1); put(i, j + 1); }
-      };
-      // soft shadow of a grid on the paper (2D canvas under the fabric), offset away from the light by its height
-      const shadow = (g, alpha) => {
-        const { G, n } = g; if (n < 2) return;
-        let zs = 0; for (let i = 0; i < n; i++) zs += G[(i * M + 2) * 3 + 2]; const z = Math.max(0, zs / n);
-        const OFF = 5000, sp = (o) => [G[o] + G[o + 2] * 0.32 + 1.5 - OFF, G[o + 1] + G[o + 2] * 0.5 + 3];
-        cxR.save();
-        cxR.shadowColor = `rgba(80,68,48,${(alpha * (0.06 + 0.1 * clamp(z / 6)) * Math.exp(-z / 50)).toFixed(3)})`;
-        cxR.shadowBlur = (2.5 + z * 0.3) * k; cxR.shadowOffsetX = OFF * k; cxR.shadowOffsetY = 0;
-        cxR.beginPath();
-        for (let i = 0; i < n; i++) { const [x, y] = sp((i * M) * 3); i ? cxR.lineTo(x * k, y * k) : cxR.moveTo(x * k, y * k); }
-        for (let i = n - 1; i >= 0; i--) { const [x, y] = sp((i * M + M - 1) * 3); cxR.lineTo(x * k, y * k); }
-        cxR.closePath(); cxR.fillStyle = '#000'; cxR.fill(); cxR.restore();
-      };
-      /* ---------- cloth for the two strands after the knot lets go ---------- */
-      const T0 = 1000, DT = 1 / 120;
-      let cloth = null;
-      const makeCloth = (dir) => {
-        const pts = strand(dir, T0).map((p, i, arr) => ({ x: p.x, y: p.y, z: 1.5 + (i > arr.length - 52 ? 4 * Math.sin(Math.PI * (1 - (arr.length - i) / 52)) : 0), p: p.p }));
-        const g = gridFrom(pts, RW, 4, 9), n = g.n, X = g.G.slice(), Xo = g.G.slice(), C = [];
-        const idx = (i, j) => i * M + j, dist = (a, b) => Math.hypot(X[a * 3] - X[b * 3], X[a * 3 + 1] - X[b * 3 + 1], X[a * 3 + 2] - X[b * 3 + 2]);
-        const add = (a, b, s) => C.push(a, b, dist(a, b), s);
-        for (let i = 0; i < n; i++) for (let j = 0; j < M; j++) {
-          if (i + 1 < n) add(idx(i, j), idx(i + 1, j), 1);
-          if (j + 1 < M) add(idx(i, j), idx(i, j + 1), 1);
-          if (i + 1 < n && j + 1 < M) { add(idx(i, j), idx(i + 1, j + 1), 0.6); add(idx(i + 1, j), idx(i, j + 1), 0.6); }
-          if (i + 2 < n) add(idx(i, j), idx(i + 2, j), 0.12); // chiffon bends easily
-          if (j + 2 < M) add(idx(i, j), idx(i, j + 2), 0.5);
-        }
-        return { dir, n, X, Xo, C, home: pts[0] };
-      };
-      const stepCloth = (cl, tm) => {
-        const { X, Xo, C, n, dir } = cl, tau = tm / 1000, rel = clamp((tm - T0) / 2000), d = 920 * rel * rel * (0.35 + 0.65 * rel);
-        const env = smooth((tm - T0) / 400);
-        for (let p = 0; p < n * M; p++) {
-          const o = p * 3, i = (p / M) | 0, j = p % M;
-          const vx = (X[o] - Xo[o]) * 0.985, vy = (X[o + 1] - Xo[o + 1]) * 0.985, vz = (X[o + 2] - Xo[o + 2]) * 0.96;
-          Xo[o] = X[o]; Xo[o + 1] = X[o + 1]; Xo[o + 2] = X[o + 2];
-          // gravity down the card, air lifting and turning the light fabric, a little drift towards the pull
-          const wind = env * (34 * Math.sin(0.11 * i - 6.2 * tau + j * 0.55) + 18 * Math.sin(0.043 * i + 3.1 * tau));
-          X[o] += vx; X[o + 1] += vy + 160 * DT * DT * env; X[o + 2] += vz + wind * DT * DT * 60;
-        }
-        // the far end is drawn out sideways (and a touch downwards): the rest follows through the springs
-        const h = cl.home;
-        for (let j = 0; j < M; j++) {
-          const o = j * 3, tx = h.x + dir * d, ty = h.y + 30 * rel * rel + (j / (M - 1) - 0.5) * RW;
-          X[o] = tx; X[o + 1] = ty; X[o + 2] = 1.5;
-        }
-        for (let it = 0; it < 7; it++) {
-          for (let c = 0; c < C.length; c += 4) {
-            const a = C[c] * 3, b = C[c + 1] * 3, r = C[c + 2], s = C[c + 3];
-            const dx = X[b] - X[a], dy = X[b + 1] - X[a + 1], dz = X[b + 2] - X[a + 2], l = Math.hypot(dx, dy, dz) || 1e-6;
-            const f = ((l - r) / l) * 0.5 * s, wa = C[c] < M ? 0 : 1, wb = C[c + 1] < M ? 0 : 1, sum = wa + wb || 1;
-            X[a] += dx * f * 2 * wa / sum; X[a + 1] += dy * f * 2 * wa / sum; X[a + 2] += dz * f * 2 * wa / sum;
-            X[b] -= dx * f * 2 * wb / sum; X[b + 1] -= dy * f * 2 * wb / sum; X[b + 2] -= dz * f * 2 * wb / sum;
-          }
-          for (let p = 0; p < n * M; p++) { const o = p * 3; if (X[o + 2] < 0.6) { X[o + 2] = 0.6; Xo[o] = X[o] - (X[o] - Xo[o]) * 0.8; Xo[o + 1] = X[o + 1] - (X[o + 1] - Xo[o + 1]) * 0.8; } }
-        }
-      };
-      let simT = -1;
-      const clothAt = (t) => {
-        if (t < T0) { cloth = null; simT = -1; return null; }
-        if (!cloth || t < simT) { cloth = [makeCloth(-1), makeCloth(1)]; simT = T0; }
-        let steps = 0;
-        while (simT + DT * 1000 <= t && steps < 360) { simT += DT * 1000; steps++; for (const cl of cloth) stepCloth(cl, simT); }
-        if (steps >= 360) simT = t;
-        return cloth;
-      };
-      const lift = (pts, zf) => pts.map((p, i) => Object.assign({}, p, { z: zf(i, pts.length) }));
-      return {
-        draw(t) {
-          cxR.clearRect(0, 0, cvRib.width, cvRib.height);
-          if (cvRib3.width !== cvRib.width || cvRib3.height !== cvRib.height) { cvRib3.width = cvRib.width; cvRib3.height = cvRib.height; }
-          gl.viewport(0, 0, cvRib3.width, cvRib3.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-          if (t > 3500) { cloth = null; return; }
-          const fade = 1 - smooth((t - 3000) / 500), grids = [];
-          const cl = clothAt(t);
-          if (cl) for (const c of cl) grids.push([{ G: c.X, n: c.n, step: 4 }, fade]);
-          const kg = 1 - smooth((t - 980) / 260), tight = kg * (1 - 0.45 * smooth((t - 500) / 500)); // the knot loosens as the loops go
-          if (!cl) for (const dir of [-1, 1]) grids.push([gridFrom(lift(strand(dir, t), (i, n) => (i > n - 52 ? 2 + 4 * Math.sin(Math.PI * (1 - (n - i) / 52)) : 1.5)), RW, 4, 9, tight), 1]);
-          for (const dir of [-1, 1]) { const lp = loop(dir, t); if (lp) grids.push([gridFrom(lift(lp.pts, (i, n) => 4 + 16 * (1 - Math.cos(2 * Math.PI * i / (n - 1))) / 2), lp.w, 4, 0, tight), 1]); }
-          if (kg > 0.01) {
-            // the knot: the gathered ribbon wrapped round twice, a small rounded roll; it swells and slackens as it is untied
-            const wob = Math.sin(t * 0.018) * 0.1 * smooth(t / 300) * (1 - smooth((t - 900) / 200)), loose = 1 + 0.35 * smooth((t - 500) / 480);
-            for (const [dy, hw, tilt] of [[-5.5, 14, -0.08], [5, 15, 0.06]]) {
-              const pts = [], half = 13.5 * loose;
-              for (let i = 0; i <= 14; i++) { const u = i / 14 - 0.5; pts.push({ x: K.x + u * 2 * half, y: K.y + dy * loose + u * 2 * half * (tilt + wob), z: 6 + 13 * Math.cos(Math.PI * u) * Math.min(1, 1.15 / loose), p: 2.3 * u * Math.abs(2 * u) ** 0.6 }); } // the wrap turns away round the sides
-              grids.push([gridFrom(pts, hw * loose, 2), kg, 1]);
-            }
-          }
-          for (const [g, a] of grids) shadow(g, a);
-          gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
-          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-          for (const [g, a, knot] of grids) {
-            vc = 0; push(g); if (!vc) continue;
-            gl.uniform1f(loc.kn, knot ? 1 : 0);
-            gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, vc), gl.DYNAMIC_DRAW);
-            gl.enableVertexAttribArray(loc.p); gl.vertexAttribPointer(loc.p, 3, gl.FLOAT, false, 32, 0);
-            gl.enableVertexAttribArray(loc.n); gl.vertexAttribPointer(loc.n, 3, gl.FLOAT, false, 32, 12);
-            gl.enableVertexAttribArray(loc.u); gl.vertexAttribPointer(loc.u, 2, gl.FLOAT, false, 32, 24);
-            gl.uniform1f(loc.a, a); gl.drawArrays(gl.TRIANGLES, 0, vc / 8);
-          }
-        },
-      };
-    })();
-
     /* ---------- one frame ---------- */
     function draw(t, force) {
       if (!force && t === lastT) return;
       lastT = t; if (needSize) { needSize = false; sizeCanvases(); }
-      const c = camC(t);
+      const c = camC(t - SH);
       cxB.clearRect(0, 0, cvBack.width, cvBack.height); cxF.clearRect(0, 0, cvFront.width, cvFront.height);
       for (const l of BACK) drawLayer(cxB, l, c);
       for (const l of FRONT) drawLayer(cxF, l, c);
       phEl.style.transform = `scale(${(layerScale(PH, c) / PH.R).toFixed(5)})`;
-      if (rib3) rib3.draw(t); else drawRibbon(t);
     }
     const loopFrame = () => { draw(clock ? clock.currentTime || 0 : 0); raf = requestAnimationFrame(loopFrame); };
     const stopLoop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
     W.addEventListener('resize', () => { needSize = true; draw(lastT < 0 ? 0 : lastT, true); });
     requestAnimationFrame(() => draw(0, true));
-    const gone = ['.g-env', '.g-rib', '.g-rib3', '.g-burst', '.g-fly', '.g-mont.m0', '.g-mont.m1'];
+    const gone = ['.g-env', '.g-envl', '.g-burst', '.g-fly', '.g-mont.m0', '.g-mont.m1'];
     const out = 'cubic-bezier(.2,.7,.2,1)';
 
     return {
       tl,
-      images: BACK.concat(FRONT).filter((l) => l.n !== 'gate').map((l) => P + l.n + '.webp').concat(['gate_base', 'gate_L', 'gate_R', 'paper'].map((n) => P + n + '.webp')),
+      images: BACK.concat(FRONT).filter((l) => l.n !== 'gate').map((l) => P + l.n + '.webp').concat(['gate_base', 'gate_L', 'gate_R', 'paper', 'env_paper', 'seal'].map((n) => P + n + '.webp')),
       play() {
-        const A = tl.add;
+        const A0 = tl.add, A = (el, kf, o = {}) => A0(el, kf, Object.assign({}, o, { delay: (o.delay || 0) + SH }));
         // 1. the bow is pulled undone
-        A(q('.g-cover'), [{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
-        clock = A(q('.g-clock'), [{ opacity: 0 }, { opacity: 0 }], { duration: END });
+        A0(q('.g-cover'), [{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
+        clock = A0(q('.g-clock'), [{ opacity: 0 }, { opacity: 0 }], { duration: END + SH });
+        // 1. the letter: the wax seal is pressed, then lifts away; the flap folds back; we go in through the opening
+        A0(q('.ev-seal'), [{ transform: 'none', opacity: 1 }, { transform: 'scale(.95)', opacity: 1, offset: 0.18 }, { transform: 'translate(0,-8px) scale(1.06) rotate(-3deg)', opacity: 1, offset: 0.45 }, { transform: 'translate(16px,-52px) scale(1.34) rotate(-15deg)', opacity: 0 }], { duration: 820, easing: 'cubic-bezier(.4,0,.6,1)' });
+        A0(q('.ev-flap'), [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(178deg)' }], { delay: 560, duration: 1150, easing: 'cubic-bezier(.55,0,.3,1)' });
+        A0(q('.ev-face.out .ev-poly'), [{ opacity: 1 }, { opacity: 0.86 }], { delay: 560, duration: 560 });
+        A0(q('.g-envl'), [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.45)', opacity: 1, offset: 0.45 }, { transform: 'scale(2.7)', opacity: 0 }], { delay: 1480, duration: 900, easing: 'cubic-bezier(.5,0,.7,.4)' });
         needSize = true; stopLoop(); raf = requestAnimationFrame(loopFrame);
-        // 2. a puff of petals where the knot was
+        // 2. a puff of petals as the seal lets go
         qa('.g-burst i').forEach((el, i) => {
           const a = (i / 14) * Math.PI * 2 + (i % 3) * 0.4, d = 70 + ((i * 37) % 80);
-          A(el, [{ transform: 'translate(0,0) rotate(0deg) scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${(Math.cos(a) * d).toFixed(0)}px, ${(Math.sin(a) * d * 0.8 + 90).toFixed(0)}px) rotate(${200 + i * 40}deg) scale(1)`, opacity: 0 }], { delay: 950 + (i % 4) * 60, duration: 1300 + (i % 5) * 120, easing: 'cubic-bezier(.2,.6,.4,1)' });
+          A(el, [{ transform: 'translate(0,0) rotate(0deg) scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${(Math.cos(a) * d).toFixed(0)}px, ${(Math.sin(a) * d * 0.8 + 90).toFixed(0)}px) rotate(${200 + i * 40}deg) scale(1)`, opacity: 0 }], { delay: 330 + (i % 4) * 60 - SH, duration: 1300 + (i % 5) * 120, easing: 'cubic-bezier(.2,.6,.4,1)' });
         });
         // 4. light finds the seam, then the doors swing inward
         A(q('.g-seam'), [{ opacity: 0, transform: 'scaleX(.2)' }, { opacity: 0.95, transform: 'scaleX(1)', offset: 0.45 }, { opacity: 0, transform: 'scaleX(7)' }], { delay: 1250, duration: 1500, easing: 'ease-in-out' });
@@ -1164,7 +925,7 @@ THEMES.garden = {
         A(q('.g-text .pl'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { delay: T.text + 2050, duration: 900, easing: out });
         return tl.done();
       },
-      settle() { stopLoop(); draw(END, true); gone.forEach((s) => { q(s).style.display = 'none'; }); },
+      settle() { stopLoop(); draw(END + SH, true); gone.forEach((s) => { q(s).style.display = 'none'; }); },
       reset() { stopLoop(); tl.reset(); clock = null; needSize = true; gone.forEach((s) => { q(s).style.display = ''; }); draw(0, true); },
     };
   },
