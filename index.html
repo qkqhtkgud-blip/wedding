@@ -523,7 +523,25 @@ function playMusic(restart) {
 }
 function stopMusic() { wantMusic = false; audio.pause(); }
 audio.addEventListener('play', syncMusicUI); audio.addEventListener('pause', syncMusicUI);
-D.addEventListener('visibilitychange', () => { if (D.hidden) audio.pause(); else if (wantMusic && cur && cur.state !== 'closed') audio.play().catch(() => {}); });
+D.addEventListener('visibilitychange', () => { if (D.hidden) audio.pause(); else if (wantMusic && cur) audio.play().catch(() => {}); });
+// Music is on unless the guest turns it off. Phones only let a page make sound after the first touch, so we try at
+// once, and if the browser says no, the first touch anywhere on the page starts it.
+let userOff = false;
+try { userOff = sessionStorage.getItem('bgm-off') === '1'; } catch (e) {}
+const GESTURES = ['pointerup', 'touchend', 'click', 'keydown'];
+function onFirstGesture(e) {
+  if (e.target && e.target.closest && e.target.closest('.hud-music')) return; // the music button decides for itself
+  disarmGesture();
+  if (!userOff && audio.paused) playMusic(false);
+}
+function armGesture() { GESTURES.forEach((ev) => D.addEventListener(ev, onFirstGesture, { capture: true, passive: true })); }
+function disarmGesture() { GESTURES.forEach((ev) => D.removeEventListener(ev, onFirstGesture, { capture: true })); }
+function autoMusic() {
+  if (userOff) return;
+  wantMusic = true;
+  const p = audio.play();
+  if (p && p.catch) p.catch(() => { syncMusicUI(); armGesture(); });
+}
 
 /* ---------- toast / copy ---------- */
 let toastTimer;
@@ -639,7 +657,7 @@ async function openDraft(id) {
   inv.innerHTML = `<section class="hero"><div class="stage"></div><button class="open-btn" aria-label="청첩장 열기" disabled></button><button class="skip-btn" hidden>건너뛰기</button><button class="scroll-cue" data-cue tabindex="-1"><span class="cue-pill">아래로 넘겨 청첩장을 확인해 주세요</span><span class="cue-arrows" aria-hidden="true"><i></i><i></i></span></button></section><div class="body">${bodyHTML(t)}</div>`;
   const ctl = t.mount($('.stage', inv));
   cur = { id, t, ctl, state: 'closed', gallery: [] };
-  lock(true); W.scrollTo(0, 0); fit(); applyPhotos(); tickCount(); setTrack(t.track || id);
+  lock(true); W.scrollTo(0, 0); fit(); applyPhotos(); tickCount(); setTrack(t.track || id); autoMusic();
   io = 'IntersectionObserver' in W ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
   if (io) $$('.rv', inv).forEach((el) => io.observe(el));
   const mine = cur;
@@ -658,8 +676,8 @@ function start() {
   if (!cur || cur.state !== 'closed' || $('.open-btn', inv).disabled) return;
   cur.state = 'playing';
   $('.open-btn', inv).hidden = true; $('.skip-btn', inv).hidden = false;
-  // music already on (turned on with the music button, or replaying the opening) keeps going; otherwise it starts
-  if (audio.paused) playMusic(false);
+  // music already on keeps going; otherwise the tap starts it (unless the guest switched it off)
+  if (audio.paused && !userOff) playMusic(false);
   const mine = cur;
   cur.ctl.play().then((ok) => { if (ok && cur === mine) finishOpening(); });
   if (reduceMotion) cur.ctl.tl.finish();
@@ -716,7 +734,7 @@ function boot() {
     if (t.matches('.open-btn')) start();
     else if (t.matches('.skip-btn')) { cur.ctl.tl.finish(); finishOpening(); }
     else if (t.matches('.hud-back')) { location.hash = ''; }
-    else if (t.matches('.hud-music')) { if (audio.paused) playMusic(false); else stopMusic(); }
+    else if (t.matches('.hud-music')) { disarmGesture(); if (audio.paused) { userOff = false; playMusic(false); } else { userOff = true; stopMusic(); } try { sessionStorage.setItem('bgm-off', userOff ? '1' : '0'); } catch (e) {} }
     else if (t.matches('[data-cue]')) $('.body', inv).scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
     else if (t.matches('[data-replay]')) replay();
     else if (t.matches('[data-share]')) { const d = { title: D.title, text: `${INFO.groom.name} ♥ ${INFO.bride.name} 결혼합니다 · ${WHEN.ko} · ${INFO.venue.place}`, url: location.href }; if (navigator.share) navigator.share(d).catch(() => {}); else copyText(location.href); }
