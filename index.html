@@ -136,6 +136,11 @@ img { display: block; }
 .venue p { margin: 6px 0 0; }
 .addr { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .chip { position: relative; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 12px; letter-spacing: .04em; border: 1px solid currentColor; opacity: .85; white-space: nowrap; }
+/* a map of the venue: shown as a picture (no dragging while scrolling); tapping opens the map app */
+.map-embed { position: relative; height: 230px; margin: 22px 0 0; border-radius: 12px; overflow: hidden; background: #ecebe4; border: 1px solid rgba(0, 0, 0, .08); }
+.map-embed iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.map-tap { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; padding: 10px; text-decoration: none; }
+.map-tap span { padding: 6px 12px; border-radius: 14px; font-size: 12px; background: rgba(255, 255, 255, .92); color: #3d4638; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
 .map-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 22px 0 0; }
 .map-links a { display: grid; place-items: center; height: 44px; border-radius: 8px; text-decoration: none; color: inherit; font-size: 13.5px; border: 1px solid currentColor; }
 .ways { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
@@ -523,6 +528,7 @@ function bodyHTML(t) {
   <section class="sec sec-map"><div class="sec-in">${head('map')}
     <div class="venue rv"><h3>${esc(I.venue.place)}</h3><p>${esc((I.venue.floor ? I.venue.floor + ' ' : '') + I.venue.hall)}</p>
       <p class="addr"><span class="addr-text">${fill(I.venue.addr)}</span><button class="chip" data-copy="${esc(I.venue.addr)}" data-copy-el=".addr-text">주소 복사</button></p></div>
+    <div class="map-embed rv"><iframe src="https://maps.google.com/maps?q=${q}&z=16&hl=ko&output=embed" title="예식장 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe><a class="map-tap" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener"><span>카카오맵에서 크게 보기</span></a></div>
     <div class="map-links rv"><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a><a href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">카카오맵</a></div>
     <ul class="ways rv">${I.ways.map(([a, b]) => `<li><b>${esc(a)}</b><span>${fill(b)}</span></li>`).join('')}</ul>
   </div></section>
