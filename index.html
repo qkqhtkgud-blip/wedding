@@ -236,10 +236,10 @@ body.t-garden { background: var(--g-paper); color: var(--g-ink); }
 .g-ribbon img { position: absolute; }
 
 .g-cover { position: absolute; inset: 0; text-align: center; color: #9a917d; pointer-events: none; }
-.g-cover .en { position: absolute; left: 0; right: 0; top: 256px; font: 600 11px/1 'Cormorant Garamond', Georgia, serif; letter-spacing: .46em; text-indent: .46em; color: #6c654f; }
-.g-cover .nm { position: absolute; left: 0; right: 0; top: 300px; font-size: 23px; letter-spacing: .2em; text-indent: .2em; color: #645d4d; text-shadow: 0 1px 0 rgba(255, 255, 255, .85); }
+.g-cover .en { position: absolute; left: 0; right: 0; top: 186px; font: 600 11px/1 'Cormorant Garamond', Georgia, serif; letter-spacing: .46em; text-indent: .46em; color: #6c654f; }
+.g-cover .nm { position: absolute; left: 0; right: 0; top: 230px; font-size: 23px; letter-spacing: .2em; text-indent: .2em; color: #645d4d; text-shadow: 0 1px 0 rgba(255, 255, 255, .85); }
 .g-cover .nm i { font: italic 500 19px 'Cormorant Garamond', Georgia, serif; margin: 0 .5em; letter-spacing: 0; color: #8d846d; }
-.g-cover .dt { position: absolute; left: 0; right: 0; top: 342px; font: 600 13px/1 'Cormorant Garamond', Georgia, serif; letter-spacing: .34em; text-indent: .34em; color: #6c654f; }
+.g-cover .dt { position: absolute; left: 0; right: 0; top: 272px; font: 600 13px/1 'Cormorant Garamond', Georgia, serif; letter-spacing: .34em; text-indent: .34em; color: #6c654f; }
 .g-hint { position: absolute; left: 0; right: 0; top: 676px; font-size: 13px; letter-spacing: .16em; text-indent: .16em; color: #665f4c; animation: g-hint 2.4s ease-in-out infinite; }
 @keyframes g-hint { 0%, 100% { opacity: .62; } 50% { opacity: 1; } }
 .g-pulse { position: absolute; left: 200px; top: 466px; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 1px solid rgba(143, 161, 132, .9); animation: g-pulse 2.4s ease-out infinite; }
@@ -812,7 +812,7 @@ THEMES.garden = {
     };
 
     /* ---------- the satin bow: computed strips with twist, sheen and a soft shadow on the paper ---------- */
-    const K = { x: 200, y: 468 }, RW = 34;
+    const K = { x: 200, y: 450 }, RW = 40;
     const satin = (phi) => { // colour of a satin face turned by phi (0 = facing us)
       const c = Math.cos(phi), f = Math.abs(c);
       const sheen = Math.exp(-((phi - 0.45) ** 2) / 0.04) * 0.24 + Math.exp(-((phi + 0.8) ** 2) / 0.08) * 0.1;
@@ -865,14 +865,14 @@ THEMES.garden = {
     // out sideways the tail is pulled up through the knot and follows it out
     const strand = (dir, t) => {
       const pull = clamp((t - 0) / 1050), loopGone = dir > 0 ? smooth((t - 120) / 780) : smooth((t - 400) / 750);
-      const a0 = dir > 0 ? 1.22 : Math.PI - 1.26, a1 = dir > 0 ? 1.0 : Math.PI - 1.08;
+      const a0 = dir > 0 ? 1.3 : Math.PI - 1.34, a1 = dir > 0 ? 1.18 : Math.PI - 1.22;
       const ang = a0 + (a1 - a0) * smooth(pull);
-      const Lt = (dir > 0 ? 168 : 158) + 38 * loopGone, Lb = 250; // long, trailing tails
+      const Lt = (dir > 0 ? 372 : 356) + 40 * loopGone, Lb = 250; // tails that run down to the foot of the card
       const F = { x: K.x + dir * Lb, y: K.y + 2 }, td = { x: Math.cos(ang), y: Math.sin(ang) };
-      const rel = clamp((t - 1000) / 1750), d = 520 * rel * rel * (0.35 + 0.65 * rel);
+      const rel = clamp((t - 1000) / 2000), d = 920 * rel * rel * (0.35 + 0.65 * rel);
       const A = 10 * smooth((t - 1000) / 500), TW = 1.15 * smooth((t - 1000) / 600), drop = 46 * rel * rel;
       // the tail falls in a soft S rather than a straight line
-      const at = (s) => { if (s < Lb) return { x: F.x - dir * s, y: F.y + (K.y - F.y) * (s / Lb) }; const u = s - Lb, bow = 13 * Math.sin(Math.PI * u / 120) * clamp(1 - u / 220) - 6 * Math.sin(Math.PI * clamp((u - 90) / 110)); return { x: K.x + td.x * u - td.y * bow * dir, y: K.y + td.y * u + td.x * bow * dir }; };
+      const at = (s) => { if (s < Lb) return { x: F.x - dir * s, y: F.y + (K.y - F.y) * (s / Lb) }; const u = s - Lb, bow = -(14 * Math.sin(Math.PI * clamp(u / 260)) - 7 * Math.sin(Math.PI * clamp((u - 200) / 200))); return { x: K.x + td.x * u - td.y * bow * dir, y: K.y + td.y * u + td.x * bow * dir }; };
       const pts = [];
       for (let m = 0; m <= Lb + Lt; m += 4) {
         const s = m - d, p = s < 0 ? { x: F.x - dir * s, y: F.y } : at(s);
@@ -886,14 +886,14 @@ THEMES.garden = {
     const loop = (dir, t) => {
       const g = dir > 0 ? 1 - smooth((t - 120) / 780) : 1 - smooth((t - 400) / 750);
       if (g <= 0.02) return null;
-      const s = g, o = { x: K.x + dir * 3, y: K.y - 3 };
-      const P0 = o, tip = { x: o.x + dir * 92 * s, y: o.y - 16 * s - 6 * (1 - s) };
-      const up1 = { x: o.x + dir * 10 * s, y: o.y - 62 * s }, up2 = { x: o.x + dir * 92 * s, y: o.y - 64 * s };
-      const dn1 = { x: o.x + dir * 100 * s, y: o.y + 24 * s }, dn2 = { x: o.x + dir * 26 * s, y: o.y + 30 * s };
-      const pts = [];
-      for (let i = 0; i <= 26; i++) { const u = i / 26, p = bez(P0, up1, up2, tip, u); pts.push({ x: p.x, y: p.y, p: 0.1 + 0.32 * Math.sin(Math.PI * u) }); }
-      for (let i = 1; i <= 26; i++) { const u = i / 26, p = bez(tip, dn1, dn2, P0, u); pts.push({ x: p.x, y: p.y, p: -0.2 - 0.5 * Math.sin(Math.PI * u) }); }
-      return { pts, w: RW * (0.78 + 0.2 * s) };
+      const s = g, o = { x: K.x + dir * 4, y: K.y - 2 };
+      const ang = dir > 0 ? -0.6 : Math.PI + 0.6, ax = { x: Math.cos(ang), y: Math.sin(ang) }, sd = { x: -ax.y, y: ax.x };
+      const Lp = 158 * s, Wl = 36 * s, pts = [];
+      for (let i = 0; i <= 56; i++) {
+        const th = (i / 56) * Math.PI * 2, along = Lp * (1 - Math.cos(th)) / 2, side = Wl * Math.sin(th) * (0.35 + 0.65 * (1 - Math.cos(th)) / 2);
+        pts.push({ x: o.x + ax.x * along + sd.x * side, y: o.y + ax.y * along + sd.y * side, p: 0.3 * Math.sin(th) * dir });
+      }
+      return { pts, w: RW * (0.8 + 0.2 * s) };
     };
     const drawRibbon = (t) => {
       cxR.clearRect(0, 0, cvRib.width, cvRib.height);
@@ -928,9 +928,11 @@ THEMES.garden = {
         'float sheen=pow(1.0-nv,2.2)*0.5;' +                               // fabric brightens where it turns away
         'float spec=pow(max(dot(reflect(-L,N),vec3(0.0,0.0,1.0)),0.0),14.0)*0.16;' +
         'float weave=0.035*sin(vU.x*2.3)*sin(vU.y*70.0)+0.02*sin(vU.x*0.37+vU.y*9.0);' +
-        'float e=abs(vU.y*2.0-1.0);float edge=smoothstep(0.82,1.0,e);' +   // the rolled hem is denser
-        'vec3 col=vec3(1.0,0.996,0.988)*lit+vec3(sheen+spec);col*=1.0-0.06*(1.0-nv)*(1.0-edge);' +
-        'float a=(0.56+0.36*(1.0-nv)+0.3*edge+weave)*uA;a=clamp(a,0.0,0.96);' +
+        'float e=abs(vU.y*2.0-1.0);float edge=smoothstep(0.86,0.95,e);' +   // the stitched hem: a dense cream line
+        'vec3 body=vec3(0.985,0.975,0.958)*lit+vec3(sheen+spec);' +
+        'vec3 hemC=vec3(0.96,0.93,0.875)*(0.86+0.14*lit)+vec3(0.6*sheen);' +
+        'vec3 col=mix(body,hemC,edge);' +
+        'float a=mix(0.32+0.36*(1.0-nv)+weave,0.92,edge)*uA;a=clamp(a,0.0,0.96);' +
         'gl_FragColor=vec4(min(col,vec3(1.0))*a,a);}';
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
       const pr = gl.createProgram();
@@ -982,7 +984,7 @@ THEMES.garden = {
         let zs = 0; for (let i = 0; i < n; i++) zs += G[(i * M + 2) * 3 + 2]; const z = Math.max(0, zs / n);
         const OFF = 5000, sp = (o) => [G[o] + G[o + 2] * 0.32 + 1.5 - OFF, G[o + 1] + G[o + 2] * 0.5 + 3];
         cxR.save();
-        cxR.shadowColor = `rgba(80,68,48,${(alpha * (0.1 + 0.16 * clamp(z / 6)) * Math.exp(-z / 50)).toFixed(3)})`;
+        cxR.shadowColor = `rgba(80,68,48,${(alpha * (0.06 + 0.1 * clamp(z / 6)) * Math.exp(-z / 50)).toFixed(3)})`;
         cxR.shadowBlur = (2.5 + z * 0.3) * k; cxR.shadowOffsetX = OFF * k; cxR.shadowOffsetY = 0;
         cxR.beginPath();
         for (let i = 0; i < n; i++) { const [x, y] = sp((i * M) * 3); i ? cxR.lineTo(x * k, y * k) : cxR.moveTo(x * k, y * k); }
@@ -1007,7 +1009,7 @@ THEMES.garden = {
         return { dir, n, X, Xo, C, home: pts[0] };
       };
       const stepCloth = (cl, tm) => {
-        const { X, Xo, C, n, dir } = cl, tau = tm / 1000, rel = clamp((tm - T0) / 1750), d = 520 * rel * rel * (0.35 + 0.65 * rel);
+        const { X, Xo, C, n, dir } = cl, tau = tm / 1000, rel = clamp((tm - T0) / 2000), d = 920 * rel * rel * (0.35 + 0.65 * rel);
         const env = smooth((tm - T0) / 400);
         for (let p = 0; p < n * M; p++) {
           const o = p * 3, i = (p / M) | 0, j = p % M;
@@ -1049,17 +1051,17 @@ THEMES.garden = {
           cxR.clearRect(0, 0, cvRib.width, cvRib.height);
           if (cvRib3.width !== cvRib.width || cvRib3.height !== cvRib.height) { cvRib3.width = cvRib.width; cvRib3.height = cvRib.height; }
           gl.viewport(0, 0, cvRib3.width, cvRib3.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-          if (t > 3200) { cloth = null; return; }
-          const fade = 1 - smooth((t - 2700) / 500), grids = [];
+          if (t > 3500) { cloth = null; return; }
+          const fade = 1 - smooth((t - 3000) / 500), grids = [];
           const cl = clothAt(t);
           if (cl) for (const c of cl) grids.push([{ G: c.X, n: c.n, step: 4 }, fade]);
           else for (const dir of [-1, 1]) grids.push([gridFrom(lift(strand(dir, t), (i, n) => (i > n - 52 ? 2 + 4 * Math.sin(Math.PI * (1 - (n - i) / 52)) : 1.5)), RW, 4, 9), 1]);
-          for (const dir of [-1, 1]) { const lp = loop(dir, t); if (lp) grids.push([gridFrom(lift(lp.pts, (i, n) => 4 + 20 * Math.sin(Math.PI * i / (n - 1))), lp.w, 4), 1]); }
+          for (const dir of [-1, 1]) { const lp = loop(dir, t); if (lp) grids.push([gridFrom(lift(lp.pts, (i, n) => 4 + 16 * (1 - Math.cos(2 * Math.PI * i / (n - 1))) / 2), lp.w, 4), 1]); }
           const kg = 1 - smooth((t - 980) / 260);
           if (kg > 0.01) {
             const wob = Math.sin(t * 0.018) * 0.12 * smooth(t / 300) * (1 - smooth((t - 900) / 200)), sc = 0.9 + 0.1 * Math.cos(t * 0.012);
-            const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10 - 0.5; pts.push({ x: K.x + 3 * Math.sin(u * 3) + wob * 20 * u, y: K.y + u * 30 * sc, z: 9 - 14 * u * u, p: 0.5 * u + wob }); }
-            grids.push([gridFrom(pts, 28 * sc, 3), kg]);
+            for (const [dx, w0] of [[-4, 0.9], [4, 1]]) { const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10 - 0.5; pts.push({ x: K.x + dx + 2 * Math.sin(u * 3) + wob * 16 * u, y: K.y + u * 26 * sc, z: 10 - 16 * u * u, p: 0.9 * u + wob }); }
+              grids.push([gridFrom(pts, 15 * sc * w0, 3), kg]); }
           }
           for (const [g, a] of grids) shadow(g, a);
           gl.useProgram(pr); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
