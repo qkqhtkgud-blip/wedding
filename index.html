@@ -145,17 +145,18 @@ img { display: block; }
 .map-links a { display: grid; place-items: center; height: 44px; border-radius: 8px; text-decoration: none; color: inherit; font-size: 13.5px; border: 1px solid currentColor; }
 .map-art { margin: 22px 0 0; padding: 6px; border-radius: 14px; background: #f6f0e6; border: 1px solid #e7dccb; color: #4b3d32; }
 .map-art svg { display: block; width: 100%; height: auto; font-size: 11px; letter-spacing: -.03em; }
-.map-art .m-rd path { fill: none; stroke: #e6d9c6; stroke-width: 9; stroke-linecap: round; }
+.map-art .m-rd path { fill: none; stroke: #e6d9c6; stroke-width: 8.5; stroke-linecap: round; stroke-linejoin: round; }
+.map-art .m-on { stroke: #e6d9c6; }
 .map-art text { fill: #4b3d32; paint-order: stroke; stroke: #f6f0e6; stroke-width: 3px; stroke-linejoin: round; }
 .map-art .m-b { font-weight: 700; }
 .map-art .m-sm { font-size: 9.5px; stroke: none; }
-.map-art .m-w { fill: #fff; stroke: none; font-weight: 700; font-size: 11px; }
+.map-art .m-w { fill: #fff; stroke: none; font-weight: 700; font-size: 12.5px; }
 .map-art .m-pt { fill: #4b3d32; stroke: none; font-weight: 700; font-size: 10px; }
 .map-art .m-dk { fill: #5a4434; }
 .map-art .m-pk { fill: #fff; stroke: #5a4434; stroke-width: 1.4; }
 .map-art .m-box { fill: #fff; stroke: #5a4434; stroke-width: 1; }
-.map-art .m-ln { fill: none; stroke: #5a4434; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
-.map-art .m-dash { fill: none; stroke: #5a4434; stroke-width: 1.3; stroke-dasharray: 3 3; }
+.map-art .m-ln { fill: none; stroke: #5a4434; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.map-art .m-dash { fill: none; stroke: #5a4434; stroke-width: 1.7; stroke-dasharray: 3.5 2.5; }
 .ways { margin: 26px 0 0; display: grid; gap: 20px; text-align: left; }
 .way { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; }
 .way-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #5a4434; }
@@ -469,27 +470,31 @@ const WAY_IC = {
   bus: '<svg viewBox="0 0 24 24"><path d="M6 16.2V6.8C6 5 7.8 4 12 4s6 1 6 2.8v9.4a1.3 1.3 0 0 1-.8 1.2v1.1a1 1 0 0 1-2 0v-.9H8.8v.9a1 1 0 0 1-2 0v-1.1a1.3 1.3 0 0 1-.8-1.2zM7.8 7.4v4h8.4v-4zm1 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm6.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>',
 };
 const MAP_SVG = (() => {
-  const bus = (x, y) => `<g transform="translate(${x - 9} ${y - 9})"><circle cx="9" cy="9" r="9" class="m-dk"/><path transform="translate(1.8 1.6) scale(.6)" d="${WAY_IC.bus.match(/d="([^"]+)"/)[1]}" fill="#fff"/></g>`;
-  const P = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-7.5" y="-7.5" width="15" height="15" rx="2.5" class="m-pk"/><text y="4" text-anchor="middle" class="m-pt">P</text></g>`;
+  const busD = WAY_IC.bus.match(/d="([^"]+)"/)[1];
+  const bus = (x, y) => `<g transform="translate(${x - 9} ${y - 9})"><circle cx="9" cy="9" r="9" class="m-dk"/><path transform="translate(1.8 1.6) scale(.6)" d="${busD}" fill="#fff"/></g>`;
+  const P = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-8" y="-8" width="16" height="16" rx="2.5" class="m-pk"/><text y="4" text-anchor="middle" class="m-pt">P</text></g>`;
   const t = (x, y, s, a = 'middle', c = '') => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ''}>${s}</text>`;
-  const box = (x, y, l1, l2) => `<rect x="${x}" y="${y}" width="64" height="30" rx="5" class="m-box"/>${t(x + 32, y + 12.5, l1, 'middle', 'm-sm')}${t(x + 32, y + 24.5, l2, 'middle', 'm-sm')}`;
-  return `<svg viewBox="0 0 360 300" role="img" aria-label="더아트라움 약도: 영남대역 5번 출구 셔틀버스, 계양네거리와 시민회관앞 버스 정류장, 경산실내체육관 주차장">
-  <g class="m-rd"><path d="M14 80H346M14 132H346M14 262H346M128 46V280M276 70V280M50 132V280M128 196H276"/></g>
+  const box = (x, y, l1, l2) => `<rect x="${x}" y="${y}" width="62" height="30" rx="5" class="m-box"/>${t(x + 31, y + 12.5, l1, 'middle', 'm-sm')}${t(x + 31, y + 24.5, l2, 'middle', 'm-sm')}`;
+  // 길: 영대오거리 길(74) · 경산오거리 길(138) · 셋째 길(199) · 아랫길(264), 세로길 51 · 115(반야월–청도) · 208(아트라움 옆) · 298, 시민회관 골목 273, 대각선
+  // 걷는 길(점선)은 모두 도로 가운데를 따라 아트라움(하트)까지 이어짐
+  return `<svg viewBox="0 0 360 312" role="img" aria-label="더아트라움 약도: 영남대역 5번 출구 셔틀버스 타는 곳, 계양네거리 정류장에서 길을 따라 도보 약 9분, 시민회관앞 정류장에서 도보 약 2분, 경산실내체육관 주차장">
+  <g class="m-rd"><path d="M21 74H342M15 138H346M21 199H346M21 264H346M51 29V199M115 25V304M208 74V264M298 138V199M273 238V264M51 199L115 264"/></g>
+  <g class="m-ln"><path d="M40 74H25m5-4.5L25 74l5 4.5M323 74h15m-5-4.5 5 4.5-5 4.5M115 47V31m-4.5 5 4.5-5 4.5 5M115 281v16m-4.5-5 4.5 5 4.5-5"/></g>
+  <path d="M259 138H213Q208 138 208 143V233Q208 238 213 238H218" class="m-dash"/><path d="M216.5 234.5 221 238l-4.5 3.5" class="m-ln"/>
+  <path d="M273 247V259Q273 264 268 264H237Q232 264 232 259V253.5" class="m-dash"/><path d="M228.5 253.5 232 249l3.5 4.5" class="m-ln"/>
   <g class="m-lb">
-    ${t(134, 40, '↑ 반야월', 'start')}${t(134, 293, '↓ 청도', 'start')}
-    ${t(16, 70, '← 대구', 'start')}${t(344, 70, '경산IC, 하양 →', 'end')}
-    ${t(214, 20, '셔틀버스 타는 곳', 'middle', 'm-b')}${t(214, 34, '영남대 5번 출구', 'middle', 'm-b')}
-    <path d="M214 40V68" class="m-ln"/>${bus(214, 80)}${t(200, 100, '영대오거리', 'end')}
-    <circle cx="50" cy="132" r="4" class="m-dk"/>${t(50, 120, '경산역')}${t(58, 150, '경산오거리', 'start')}
-    <circle cx="100" cy="132" r="4" class="m-dk"/>${t(100, 120, '경산시청')}
-    <circle cx="190" cy="132" r="4" class="m-dk"/>${t(190, 120, '경산중고등학교')}
-    ${bus(258, 132)}${box(286, 100, '계양네거리', '도보 약 9분')}
-    <path d="M258 144V222L245 232" class="m-dash"/>
-    ${t(150, 166, '경산실내체육관', 'end')}${t(150, 179, '주차장', 'end')}${P(162, 172)}
-    ${t(150, 224, '경산실내체육관', 'end')}${t(150, 237, '주차장', 'end')}${P(162, 230)}
-    ${bus(290, 240)}<path d="M279 240H250" class="m-dash"/><path d="M254 236l-4 4 4 4" class="m-ln"/>${box(286, 252, '시민회관앞', '도보 약 2분')}
-    <g transform="translate(234 240)"><circle r="12" class="m-dk"/><path d="M0 5.2C-4.6 1.6-6.2-.4-6.2-2.6a3.2 3.2 0 0 1 6.2-1.2 3.2 3.2 0 0 1 6.2 1.2C6.2-.4 4.6 1.6 0 5.2z" fill="#fff"/></g>
-    <rect x="174" y="194" width="76" height="24" rx="12" class="m-dk"/><path d="M228 217l6 8 6-8z" class="m-dk"/>${t(212, 210.5, '더아트라움', 'middle', 'm-w')}
+    ${t(31, 58, '대구')}${t(344, 58, '경산IC, 하양', 'end')}
+    ${t(124, 43, '반야월', 'start')}${t(124, 296, '청도', 'start')}
+    ${t(235, 25, '셔틀버스 타는 곳', 'middle', 'm-b')}${t(235, 40, '영남대 5번 출구', 'middle', 'm-b')}${bus(235, 74)}${t(200, 78, '영대오거리', 'end', 'm-on')}
+    <circle cx="16" cy="138" r="4" class="m-dk"/>${t(28, 122, '경산역')}${t(64, 142, '경산오거리', 'middle', 'm-on')}
+    <circle cx="101" cy="125" r="4" class="m-dk"/>${t(85, 112, '경산시청')}
+    <circle cx="193" cy="125" r="4" class="m-dk"/>${t(163, 112, '경산중고등학교')}
+    ${bus(268, 138)}${box(284, 100, '계양네거리', '도보 약 9분')}
+    ${t(175, 165, '경산실내체육관', 'end')}${t(175, 178, '주차장', 'end')}${P(186, 170)}
+    ${t(175, 222, '경산실내체육관', 'end')}${t(175, 235, '주차장', 'end')}${P(186, 227)}
+    ${bus(273, 238)}${box(288, 223, '시민회관앞', '도보 약 2분')}
+    <g transform="translate(232 238)"><circle r="10.5" class="m-dk"/><path d="M0 4.8C-4.3 1.5-5.8-.4-5.8-2.4a3 3 0 0 1 5.8-1.1 3 3 0 0 1 5.8 1.1C5.8-.4 4.3 1.5 0 4.8z" fill="#fff"/></g>
+    <rect x="226" y="186" width="88" height="26" rx="13" class="m-dk"/><path d="M234 210H246L234.5 226Z" class="m-dk"/>${t(270, 203.5, '더아트라움', 'middle', 'm-w')}
   </g></svg>`;
 })();
 const WHEN = (() => {
