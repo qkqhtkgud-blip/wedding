@@ -137,15 +137,33 @@ img { display: block; }
 .addr { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .chip { position: relative; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 12px; letter-spacing: .04em; border: 1px solid currentColor; opacity: .85; white-space: nowrap; }
 /* a map of the venue: shown as a picture (no dragging while scrolling); tapping opens the map app */
-.map-embed { position: relative; height: 230px; margin: 22px 0 0; border-radius: 12px; overflow: hidden; background: #ecebe4; border: 1px solid rgba(0, 0, 0, .08); }
+/* old embedded map (unused) */ .map-embed { position: relative; height: 230px; margin: 22px 0 0; border-radius: 12px; overflow: hidden; background: #ecebe4; border: 1px solid rgba(0, 0, 0, .08); }
 .map-embed iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
 .map-tap { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; padding: 10px; text-decoration: none; }
 .map-tap span { padding: 6px 12px; border-radius: 14px; font-size: 12px; background: rgba(255, 255, 255, .92); color: #3d4638; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
 .map-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 22px 0 0; }
 .map-links a { display: grid; place-items: center; height: 44px; border-radius: 8px; text-decoration: none; color: inherit; font-size: 13.5px; border: 1px solid currentColor; }
-.ways { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-.ways li { display: grid; grid-template-columns: 70px 1fr; gap: 10px; font-size: 13.5px; }
-.ways b { font-weight: 700; }
+.map-art { margin: 22px 0 0; padding: 6px; border-radius: 14px; background: #f6f0e6; border: 1px solid #e7dccb; color: #4b3d32; }
+.map-art svg { display: block; width: 100%; height: auto; font-size: 11px; letter-spacing: -.03em; }
+.map-art .m-rd path { fill: none; stroke: #e6d9c6; stroke-width: 9; stroke-linecap: round; }
+.map-art text { fill: #4b3d32; paint-order: stroke; stroke: #f6f0e6; stroke-width: 3px; stroke-linejoin: round; }
+.map-art .m-b { font-weight: 700; }
+.map-art .m-sm { font-size: 9.5px; stroke: none; }
+.map-art .m-w { fill: #fff; stroke: none; font-weight: 700; font-size: 11px; }
+.map-art .m-pt { fill: #4b3d32; stroke: none; font-weight: 700; font-size: 10px; }
+.map-art .m-dk { fill: #5a4434; }
+.map-art .m-pk { fill: #fff; stroke: #5a4434; stroke-width: 1.4; }
+.map-art .m-box { fill: #fff; stroke: #5a4434; stroke-width: 1; }
+.map-art .m-ln { fill: none; stroke: #5a4434; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.map-art .m-dash { fill: none; stroke: #5a4434; stroke-width: 1.3; stroke-dasharray: 3 3; }
+.ways { margin: 26px 0 0; display: grid; gap: 20px; text-align: left; }
+.way { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; }
+.way-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #5a4434; }
+.way-ic svg { width: 22px; height: 22px; fill: #fff; }
+.way h4 { margin: 7px 0 6px; font-size: 16px; font-weight: 700; }
+.way h5 { margin: 10px 0 2px; font-size: 13.5px; font-weight: 700; }
+.way h5:first-of-type { margin-top: 0; }
+.way p { margin: 0; font-size: 13px; line-height: 1.6; opacity: .85; word-break: keep-all; }
 
 .acc { display: grid; gap: 10px; }
 .acc details { border-radius: 10px; overflow: hidden; }
@@ -319,12 +337,12 @@ body.t-garden { background: var(--g-paper); color: var(--g-ink); }
 .t-garden .sign { margin: 26px 0 0; text-align: center; font: 400 28px/1.2 'Nanum Pen Script', 'Gowun Dodum', cursive; color: var(--g-lilac); }
 .t-garden .story-gap b { font: 400 34px/1 'Nanum Pen Script', 'Gowun Dodum', cursive; }
 .t-garden .gal-more { color: var(--g-ink); border-color: #b9c2ac; background: rgba(255, 255, 255, .5); }
-.t-garden .sec-map { background: var(--g-wash2); }
+.t-garden .sec-map { background: var(--g-paper); }
 .t-garden .venue p { color: #66705d; font-size: 14px; }
 .t-garden .chip { color: var(--g-lilac); background: rgba(255, 255, 255, .6); }
 .t-garden .map-links a { border-color: #cfc8e0; background: rgba(255, 255, 255, .7); color: var(--g-ink); }
-.t-garden .ways { border-top: 1px solid #ddd6ea; padding-top: 22px; }
-.t-garden .ways b { color: var(--g-lilac); }
+.t-garden .ways { border-top: 1px solid #e7dccb; padding-top: 24px; }
+.t-garden .way h4 { color: #4b3d32; }
 .t-garden .acc details { background: #fff; border: 1px solid var(--g-line); }
 .t-garden .acc-row { border-top: 1px solid #ece9dd; }
 .t-garden .sec-end { background: var(--g-wash); padding-bottom: 84px; }
@@ -429,11 +447,15 @@ const INFO = {
   // 주소: 예식장 누리집에 적힌 도로명 주소. mapQuery 는 지도 앱에서 찾을 검색어입니다.
   venue: { name: '더아트라움', place: '경산 더아트라움', hall: '컨벤션홀', floor: '3층', addr: '경북 경산시 계양로 38', mapQuery: '경북 경산시 계양로 38' },
   greeting: '따스한 봄바람이 불어오는 날,\n저희 두 사람이 사랑의 결실을 맺어\n부부라는 이름으로 같은 길을 걸으려 합니다.\n\n저희의 첫걸음을 가까이에서 지켜봐 주시고\n축복해 주시면 더없는 기쁨으로 간직하겠습니다.',
+  // 오시는 길: 종이 청첩장의 약도 · 안내와 같은 내용
   ways: [
-    ['지하철', '대구 2호선 영남대역 5번 출구 앞에서 예식장 무료 셔틀버스 이용 (20분 간격)'],
-    ['버스', '399번은 ‘시민회관’, 100 · 990번은 ‘경산중고등학교앞’ 정류장 하차'],
-    ['자가용', '내비게이션에 ‘더아트라움’ 또는 ‘경산시 계양로 38’ 검색'],
-    ['주차', '예식장 주차장 (만차 시 경산시민운동장 주차장)'],
+    { icon: 'car', title: '자가용', items: [{ lines: ['경북 경산시 계양로 38 더아트라움', '경산실내체육관 주차장 무료 이용'] }] },
+    { icon: 'bus', title: '버스', items: [
+      { from: '동대구역 · 동대구터미널', lines: ['399번 탑승 → 시민회관앞 하차 (도보 약 2분)'] },
+      { from: '경산역', lines: ['399번 → 시민회관앞 하차 (도보 약 2분)'] },
+      { from: '사월역 2번 출구', lines: ['399번 → 시민회관앞 하차 (도보 약 2분)', '100·990·509번 → 계양네거리 하차 (도보 약 9분)'] },
+    ] },
+    { icon: 'bus', title: '셔틀버스', items: [{ lines: ['영남대역 5번 출구 앞 (20분 간격)'] }] },
   ],
   accounts: {
     groom: [{ who: '신랑 전세원', bank: '신한은행', no: '110-382-297549' }],
@@ -441,6 +463,35 @@ const INFO = {
   },
   thanks: '함께해 주시는 모든 분들께\n감사의 마음을 전합니다.',
 };
+// 오시는 길 약도 (종이 청첩장 약도를 옮겨 그림)
+const WAY_IC = {
+  car: '<svg viewBox="0 0 24 24"><path d="M5 15.5V12l1.7-4.2A2 2 0 0 1 8.6 6.5h6.8a2 2 0 0 1 1.9 1.3L19 12v3.5a1 1 0 0 1-1 1h-1v1.2a1 1 0 0 1-2 0v-1.2H9v1.2a1 1 0 0 1-2 0v-1.2H6a1 1 0 0 1-1-1zM7.2 11.5h9.6L15.6 8.6a1 1 0 0 0-.9-.6H9.3a1 1 0 0 0-.9.6zM8 14.4a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2zm8 0a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2z"/></svg>',
+  bus: '<svg viewBox="0 0 24 24"><path d="M6 16.2V6.8C6 5 7.8 4 12 4s6 1 6 2.8v9.4a1.3 1.3 0 0 1-.8 1.2v1.1a1 1 0 0 1-2 0v-.9H8.8v.9a1 1 0 0 1-2 0v-1.1a1.3 1.3 0 0 1-.8-1.2zM7.8 7.4v4h8.4v-4zm1 7.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm6.4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>',
+};
+const MAP_SVG = (() => {
+  const bus = (x, y) => `<g transform="translate(${x - 9} ${y - 9})"><circle cx="9" cy="9" r="9" class="m-dk"/><path transform="translate(1.8 1.6) scale(.6)" d="${WAY_IC.bus.match(/d="([^"]+)"/)[1]}" fill="#fff"/></g>`;
+  const P = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-7.5" y="-7.5" width="15" height="15" rx="2.5" class="m-pk"/><text y="4" text-anchor="middle" class="m-pt">P</text></g>`;
+  const t = (x, y, s, a = 'middle', c = '') => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ''}>${s}</text>`;
+  const box = (x, y, l1, l2) => `<rect x="${x}" y="${y}" width="64" height="30" rx="5" class="m-box"/>${t(x + 32, y + 12.5, l1, 'middle', 'm-sm')}${t(x + 32, y + 24.5, l2, 'middle', 'm-sm')}`;
+  return `<svg viewBox="0 0 360 300" role="img" aria-label="더아트라움 약도: 영남대역 5번 출구 셔틀버스, 계양네거리와 시민회관앞 버스 정류장, 경산실내체육관 주차장">
+  <g class="m-rd"><path d="M14 80H346M14 132H346M14 262H346M128 46V280M276 70V280M50 132V280M128 196H276"/></g>
+  <g class="m-lb">
+    ${t(134, 40, '↑ 반야월', 'start')}${t(134, 293, '↓ 청도', 'start')}
+    ${t(16, 70, '← 대구', 'start')}${t(344, 70, '경산IC, 하양 →', 'end')}
+    ${t(214, 20, '셔틀버스 타는 곳', 'middle', 'm-b')}${t(214, 34, '영남대 5번 출구', 'middle', 'm-b')}
+    <path d="M214 40V68" class="m-ln"/>${bus(214, 80)}${t(200, 100, '영대오거리', 'end')}
+    <circle cx="50" cy="132" r="4" class="m-dk"/>${t(50, 120, '경산역')}${t(58, 150, '경산오거리', 'start')}
+    <circle cx="100" cy="132" r="4" class="m-dk"/>${t(100, 120, '경산시청')}
+    <circle cx="190" cy="132" r="4" class="m-dk"/>${t(190, 120, '경산중고등학교')}
+    ${bus(258, 132)}${box(286, 100, '계양네거리', '도보 약 9분')}
+    <path d="M258 144V222L245 232" class="m-dash"/>
+    ${t(150, 166, '경산실내체육관', 'end')}${t(150, 179, '주차장', 'end')}${P(162, 172)}
+    ${t(150, 224, '경산실내체육관', 'end')}${t(150, 237, '주차장', 'end')}${P(162, 230)}
+    ${bus(290, 240)}<path d="M279 240H250" class="m-dash"/><path d="M254 236l-4 4 4 4" class="m-ln"/>${box(286, 252, '시민회관앞', '도보 약 2분')}
+    <g transform="translate(234 240)"><circle r="12" class="m-dk"/><path d="M0 5.2C-4.6 1.6-6.2-.4-6.2-2.6a3.2 3.2 0 0 1 6.2-1.2 3.2 3.2 0 0 1 6.2 1.2C6.2-.4 4.6 1.6 0 5.2z" fill="#fff"/></g>
+    <rect x="174" y="194" width="76" height="24" rx="12" class="m-dk"/><path d="M228 217l6 8 6-8z" class="m-dk"/>${t(212, 210.5, '더아트라움', 'middle', 'm-w')}
+  </g></svg>`;
+})();
 const WHEN = (() => {
   const { y, m, d, hh, mm } = INFO.when;
   const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
@@ -587,9 +638,9 @@ function bodyHTML(t) {
   <section class="sec sec-map"><div class="sec-in">${head('map')}
     <div class="venue rv"><h3>${esc(I.venue.place)}</h3><p>${esc((I.venue.floor ? I.venue.floor + ' ' : '') + I.venue.hall)}</p>
       <p class="addr"><span class="addr-text">${fill(I.venue.addr)}</span><button class="chip" data-copy="${esc(I.venue.addr)}" data-copy-el=".addr-text">주소 복사</button></p></div>
-    <div class="map-embed rv"><iframe src="https://maps.google.com/maps?q=${q}&t=h&z=17&hl=ko&output=embed" title="예식장 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe><a class="map-tap" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener"><span>카카오맵에서 크게 보기</span></a></div>
+    <div class="map-art rv">${MAP_SVG}</div>
     <div class="map-links rv"><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a><a href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">카카오맵</a></div>
-    <ul class="ways rv">${I.ways.map(([a, b]) => `<li><b>${esc(a)}</b><span>${fill(b)}</span></li>`).join('')}</ul>
+    <div class="ways rv">${I.ways.map((w) => `<div class="way"><i class="way-ic" aria-hidden="true">${WAY_IC[w.icon]}</i><div class="way-tx"><h4>${esc(w.title)}</h4>${w.items.map((it) => `${it.from ? `<h5>${esc(it.from)}</h5>` : ''}${it.lines.map((l) => `<p>${esc(l)}</p>`).join('')}`).join('')}</div></div>`).join('')}</div>
   </div></section>
   <section class="sec sec-gift"><div class="sec-in">${head('gift')}
     <p class="center rv gift-lead">참석이 어려우신 분들을 위해 계좌번호를 적어 둡니다.<br>너그러운 마음으로 양해 부탁드립니다.</p>
